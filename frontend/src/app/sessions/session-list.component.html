@@ -53,11 +53,15 @@
         @if (session.originalSessionId) { <div><dt>Rescheduled from</dt><dd><button mat-button type="button" (click)="open({ id: session.originalSessionId })">Session #{{ session.originalSessionId }}</button></dd></div> }
         @if (replacementFor(session); as replacement) { <div><dt>Replacement session</dt><dd><button mat-button type="button" (click)="open(replacement)">Session #{{ replacement.id }}</button></dd></div> }
       </dl>
-      @if (canChange(session)) {
-        <div class="detail-actions"><button mat-stroked-button type="button" [disabled]="working()" (click)="edit('edit', session)">Edit</button>
+      <div class="detail-actions">
+        <a mat-stroked-button [routerLink]="['/sessions', session.id, 'attendance']">Open attendance</a>
+        @if (canChange(session)) {
+          <button mat-stroked-button type="button" [disabled]="working()" (click)="edit('edit', session)">Edit</button>
           <button mat-stroked-button type="button" [disabled]="working()" (click)="edit('reschedule', session)">Reschedule</button>
-          <button mat-button type="button" [disabled]="working()" (click)="cancel(session)">Cancel session</button></div>
-      } @else { <p class="helper">This session cannot be changed because it is no longer scheduled or attendance has been submitted.</p> }
+          <button mat-button type="button" [disabled]="working()" (click)="cancel(session)">Cancel session</button>
+        }
+      </div>
+      @if (!canChange(session)) { <p class="helper">This session cannot be changed because it is no longer scheduled or attendance has been submitted.</p> }
     </mat-card-content></mat-card>
   }
 

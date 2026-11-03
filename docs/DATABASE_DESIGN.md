@@ -403,14 +403,24 @@ Constraints:
 
 ### 3.14 `attendance`
 
+Implemented by V16 (Phase 8.1). The table carries `batch_id` so composite
+foreign keys can prove that its enrollment and class session belong to the same
+batch. `enrollments` gains unique `(batch_id, id)` for this constraint; the
+session-side unique pair already exists. Rows retain their original marking and
+last-update actors and UTC timestamps. V17 adds a required capture source:
+existing and new manual marks are `MANUAL`; QR scans use `QR_CAMERA` or
+`QR_USB_SCANNER`. Corrections retain the original capture source.
+
 | Column | Type | Rules |
 |---|---|---|
 | id | BIGINT | PK |
+| batch_id | BIGINT | Required; composite FK batch key |
 | enrollment_id | BIGINT | FK enrollments |
 | class_session_id | BIGINT | FK class_sessions |
 | status | VARCHAR(20) | Required |
 | check_in_time | TIME | Optional |
 | late_minutes | INTEGER | Optional |
+| capture_source | VARCHAR(20) | Required; MANUAL, QR_CAMERA, QR_USB_SCANNER |
 | remarks | TEXT | Optional |
 | marked_by | BIGINT | FK users |
 | marked_at | TIMESTAMPTZ | Required |
@@ -421,6 +431,7 @@ Constraints:
 Constraints:
 
 - Unique `(enrollment_id, class_session_id)`
+- Composite FKs `(batch_id, enrollment_id)` and `(batch_id, class_session_id)`
 - `late_minutes >= 0`
 - Late fields validated based on status
 

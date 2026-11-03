@@ -217,7 +217,10 @@ Approved 20 September 2026; delivery phases and workflows are defined in the
    Late, Absent, or Excused. Duplicate scans cannot create a second record or silently
    overwrite attendance. Existing confirmation/audit rules govern corrections.
 7. QR identification requires staff supervision. Unscanned students remain unmarked
-   until review. Overdue fees never block either scanning or manual attendance.
+   until review. On submission, staff must explicitly confirm marking all remaining
+   unmarked eligible students as Absent. Existing marks are preserved; absence
+   creation, submission and audit commit atomically. Overdue fees never block
+   either scanning or manual attendance.
 8. First-release scanning requires server confirmation. Retain manual marking and
    paper fallback during outages; offline synchronization is deferred.
 9. Email is optional and staff-triggered to the checked saved student address.

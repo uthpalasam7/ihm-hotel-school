@@ -1,6 +1,6 @@
 # IHM Hotel School Management System
 
-The IHM Hotel School Management System includes enrollment, automatic charges, student QR cards, optional card email, regular schedule generation, and administrator and lecturer class-session management. Phase 6 school-side rollout checks remain pending.
+The IHM Hotel School Management System includes enrollment, automatic charges, student QR cards, optional card email, regular schedule generation, and administrator and lecturer class-session management. Phase 6 school email validation is complete; physical card/scanner rollout checks remain pending.
 
 ## Stack
 
@@ -177,7 +177,7 @@ Student photos are stored outside the public frontend through a replaceable
 backend storage abstraction. Local development uses `backend/data/student-photos`
 by default; include this directory in local backup procedures.
 
-## Implemented Scope: Through Phase 7.5 Regular Schedule UI
+## Implemented Scope: Through Phase 8.6 Attendance and QR Scan UI
 
 Implemented:
 
@@ -248,11 +248,18 @@ Implemented:
   assignment-scoped lecturer choices and schedule regression verification
   ([7.7 report](docs/PHASE7_7_LECTURER_SESSIONS.md))
 
+- Manual attendance, submission and audited administrator corrections, overdue warnings,
+  QR camera/USB scanning, and blank/saved attendance printing; Phase 8.6 completed
+  with user testing confirmation on 4 November 2026
+  ([8.6 report](docs/PHASE8_6_QR_SCAN_UI.md))
+
 Not implemented yet:
 
-- Remaining Phase 6 rollout checks: physical card and scanner validation and real SMTP delivery validation
-- Follow [the Phase 6 rollout checklist](docs/PHASE6_ROLLOUT_CHECKLIST.md) when school hardware and a school SMTP account are available
-- Attendance, payment, report, and audit-view workflows
+- Phase 6 school email validation completed on 3 November 2026 following user-confirmed inbox receipt
+- Remaining Phase 6 rollout checks: physical card and scanner validation
+- Follow [the Phase 6 rollout checklist](docs/PHASE6_ROLLOUT_CHECKLIST.md) for recorded email validation and the remaining school hardware checks
+- Phase 8.7 attendance acceptance: percentages, absent/late/incomplete-session views and full workflow tests
+- Payment, report, and audit-view workflows
 - Future work is divided into bounded numbered tasks in the
   [implementation plan](docs/IMPLEMENTATION_PLAN.md); start with the first
   incomplete sub-phase rather than a whole phase at once.

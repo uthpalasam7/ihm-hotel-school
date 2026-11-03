@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface EnrollmentRepository extends JpaRepository<Enrollment, Long>, JpaSpecificationExecutor<Enrollment> {
     boolean existsByStudentIdAndBatchId(Long studentId, Long batchId);
+    @EntityGraph(attributePaths = {"student", "batch"})
+    Optional<Enrollment> findByStudentIdAndBatchId(Long studentId, Long batchId);
     boolean existsByBatchId(Long batchId);
     long countByBatchId(Long batchId);
 

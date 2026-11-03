@@ -397,3 +397,17 @@ docker compose config
 Use synthetic data only.
 
 Do not place real student NICs, contact details, or payment information in automated tests or source control.
+
+
+### Confirmed absence completion at submission
+
+Verify the explicit absence confirmation, cancellation without writes, whole-class
+counts across search/pagination, and all-Absent classes. Check that existing marks
+are unchanged, inactive/future enrollments are skipped, and stale counts/versions,
+empty rosters and future classes are rejected. The old confirmUnmarked request
+flag must not authorize creating Absent records. Verify audit failure rolls back
+both absence creation and submission. Race scanning/manual marking against
+submission and ensure one record per student/session; a scan after submission
+may report the existing Absent mark without overwriting it. An administrator
+can correct an automatically created Absence with a reason and audit evidence.
+Run transaction tests on H2 and disposable PostgreSQL, never the school database.

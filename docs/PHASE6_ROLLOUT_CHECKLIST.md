@@ -4,6 +4,11 @@ Phase 6 can create and print a student QR card, but scanning it to mark class
 attendance is planned for Phase 8 after class sessions exist. These checks
 verify the card and delivery foundations only.
 
+Status as of 3 November 2026: **School email validation (6.R2) complete** at the
+user’s request. The user confirmed testing and receiving the email; SMTP
+`ACCEPTED` had previously been reported. Physical card/scanner validation (6.R1)
+remains open.
+
 ## Physical card check
 
 1. Use a test student with no real personal data. Enroll the student, then open
@@ -24,7 +29,14 @@ verify the card and delivery foundations only.
 The PDF's QR has an automated decode test after rendering at 150 dpi. This is
 not a substitute for physical equipment testing.
 
-## School SMTP check
+## School SMTP check — complete
+
+Completion evidence: user confirmation of successful email testing and inbox
+receipt on 3 November 2026, following the earlier SMTP `ACCEPTED` result.
+Separate manual results for attachment opening, controlled failure/retry,
+queued-card replacement/cancellation, and print/download with SMTP disabled
+were not supplied. The steps below remain available for regression testing;
+completion does not assert that these individual checks were observed.
 
 1. Obtain a school-controlled SMTP sender account and its host, port,
    authentication method, and password or app-specific credential from the

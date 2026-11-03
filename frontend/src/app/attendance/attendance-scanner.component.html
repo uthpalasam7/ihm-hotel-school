@@ -1,0 +1,37 @@
+<section class="scanner" aria-label="Scan student cards">
+  <div class="scanner-heading"><div><h2>Scan student cards</h2><p>Scan cards for this class only. Check each student before scanning the next card.</p></div>
+    <button mat-button type="button" (click)="dismiss()">Close scanner</button></div>
+  <div class="mode-actions" role="group" aria-label="Scan method">
+    <button mat-stroked-button type="button" [attr.aria-pressed]="mode() === 'CAMERA'" [disabled]="working() || canRetry()" (click)="chooseMode('CAMERA')">Phone camera</button>
+    <button mat-stroked-button type="button" [attr.aria-pressed]="mode() === 'USB_SCANNER'" [disabled]="working() || canRetry()" (click)="chooseMode('USB_SCANNER')">USB scanner</button>
+  </div>
+  @if (mode() === 'CAMERA') {
+    <div class="camera"><video #preview autoplay muted playsinline aria-label="Camera QR preview"></video>
+      @if (!cameraRunning() && !working() && !result() && !canRetry()) { <button mat-stroked-button type="button" (click)="startCamera()">Start camera</button> }
+      @if (cameraRunning()) { <button mat-stroked-button type="button" (click)="stopCamera()">Stop camera</button> }
+    </div>
+  } @else {
+    <div class="usb-entry"><label for="usb-card">Card scanner input</label>
+      <input #usbInput id="usb-card" type="password" autocomplete="off" spellcheck="false" [formControl]="usbToken"
+        (keydown.enter)="submitUsb(); $event.preventDefault()" [disabled]="working() || !!result() || canRetry()" aria-describedby="usb-help" />
+      <button mat-flat-button type="button" [disabled]="working() || !!result() || canRetry()" (click)="submitUsb()">Scan card</button>
+    </div>
+    <p id="usb-help" class="helper">Click the input, then scan the card. Press Enter or use Scan card if your scanner does not send Enter.</p>
+  }
+  @if (working()) { <p role="status" class="status">Checking and saving attendance…</p> }
+  @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+  @if (canRetry()) { <button mat-stroked-button type="button" [disabled]="working()" (click)="retry()">Retry save</button> }
+  @if (result(); as scanned) {
+    <div class="scan-result" role="status">
+      <strong>{{ scanned.result === 'SAVED' ? 'Present draft saved' : 'Already marked · ' + scanned.attendance.status }}</strong>
+      <div class="student"><app-attendance-photo [url]="scanned.photoUrl" [name]="scanned.studentName" />
+        <div><b>{{ scanned.studentName }}</b><span>{{ scanned.registrationNumber }}</span>
+          @if (scanned.attendance.checkInTime) { <span>Check-in {{ scanned.attendance.checkInTime | slice:0:5 }}</span> }
+          @if (scanned.overdueWarning; as warning) { <span class="overdue">Payment overdue · {{ warning.currencyCode }} {{ warning.totalAmount | number:'1.2-2' }}</span> }
+        </div></div>
+      <p>Confirm the person matches the name and photo before continuing.</p>
+      <button mat-flat-button type="button" (click)="next()">Scan next</button>
+    </div>
+  }
+  <p class="helper">New QR marks can be saved only on the class date. Forgotten or unreadable card? Close the scanner and mark the student in the roster.</p>
+</section>

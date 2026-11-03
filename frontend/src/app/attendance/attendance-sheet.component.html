@@ -1,0 +1,152 @@
+<section class="attendance-page">
+  <app-page-header eyebrow="Academics" title="Attendance" subtitle="Mark students for this class, review the roster, and submit attendance.">
+    <a mat-stroked-button routerLink="/sessions">Back to class sessions</a>
+  </app-page-header>
+
+  @if (error() && sheet()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (notice()) { <p class="success" role="status">{{ notice() }}</p> }
+  <app-page-state [loading]="loading() && !sheet()" [error]="!sheet() ? error() : null"
+    loadingLabel="Loading attendance…" (retry)="load()" />
+
+  @if (sheet(); as current) {
+    <mat-card appearance="outlined" class="session-card"><mat-card-content>
+      <div class="session-heading"><div>
+        <h2>{{ current.session.batchNumber }} · {{ current.session.sessionDate | date:'EEE, d MMM y' }}</h2>
+        <p>{{ current.session.courseName }} · {{ current.session.startTime | slice:0:5 }}–{{ current.session.endTime | slice:0:5 }}</p>
+      </div><app-status-chip [value]="current.session.status" /></div>
+      <dl class="session-details">
+        <div><dt>Lecturer</dt><dd>{{ current.session.lecturerName || 'Unassigned' }}</dd></div>
+        <div><dt>Topic</dt><dd>{{ current.session.topic || 'Not set' }}</dd></div>
+        <div><dt>Classroom</dt><dd>{{ current.session.classroom || 'Not set' }}</dd></div>
+      </dl>
+      @if (current.session.attendanceSubmittedAt) { <p class="note">Submitted {{ current.session.attendanceSubmittedAt | date:'d MMM y, h:mm a' }}. Only an administrator can correct submitted attendance.</p> }
+      @else if (current.session.status === 'CANCELLED' || current.session.status === 'RESCHEDULED') {
+        <p class="note">Attendance cannot be marked for this class.</p>
+      }
+    </mat-card-content></mat-card>
+
+    @if (current.summary; as totals) {
+      <section class="attendance-summary" aria-label="Whole-class attendance status">
+        <div><strong>{{ totals.eligibleCount }}</strong><span>Eligible</span></div>
+        <div><strong>{{ totals.markedCount }}</strong><span>Marked</span></div>
+        <div><strong>{{ totals.unmarkedCount }}</strong><span>Unmarked</span></div>
+        <div class="status-breakdown" aria-label="Saved attendance by status">
+          <span>Present <strong>{{ totals.presentCount }}</strong></span>
+          <span>Absent <strong>{{ totals.absentCount }}</strong></span>
+          <span>Late <strong>{{ totals.lateCount }}</strong></span>
+          <span>Excused <strong>{{ totals.excusedCount }}</strong></span>
+        </div>
+        @if (!current.session.attendanceSubmittedAt && current.session.status !== 'CANCELLED' && current.session.status !== 'RESCHEDULED') {
+          <button mat-flat-button type="button" [disabled]="working() || loading() || totals.eligibleCount === 0 || !totals.sessionDateReached" (click)="submitAttendance()">Submit attendance</button>
+        }
+      </section>
+      @if (!totals.sessionDateReached && !current.session.attendanceSubmittedAt) {
+        <p class="note">Attendance can be submitted on or after the class date.</p>
+      }
+    } @else { <p class="error" role="alert">Attendance counts are unavailable. Restart the backend and reload this page.</p> }
+
+    <div class="scan-toolbar">
+      @if (!scannerOpen()) { <button mat-stroked-button type="button" [disabled]="working() || loading() || !!current.session.attendanceSubmittedAt || current.session.status === 'CANCELLED' || current.session.status === 'RESCHEDULED'" (click)="openScanner()">Scan student cards</button> }
+      <a mat-stroked-button [routerLink]="['/sessions', id, 'attendance', 'print']" [queryParams]="{mode: 'saved'}">Print saved attendance</a>
+      <a mat-stroked-button [routerLink]="['/sessions', id, 'attendance', 'print']">Print blank paper roster</a>
+    </div>
+    @if (scannerOpen()) { <app-attendance-scanner [sessionId]="id" (close)="scannerOpen.set(false)" (saved)="load()" (reload)="load()" (accessLost)="loseAccess('You no longer have access to this class or batch.')" /> }
+
+    <mat-card appearance="outlined" class="roster-card ihm-data-grid"><mat-card-content>
+      <div class="roster-toolbar"><div><h2>Student roster</h2><p>Review each saved mark before submitting. Corrections are recorded in the audit history.</p></div>
+        <div class="toolbar-actions"><button mat-stroked-button type="button" [disabled]="working() || loading() || !!current.session.attendanceSubmittedAt || current.session.status === 'CANCELLED' || current.session.status === 'RESCHEDULED'" (click)="markAllPresent()">Mark All Present</button></div>
+      </div>
+      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+        <mat-label>Search students</mat-label><input matInput [formControl]="search" placeholder="Name or registration number" />
+      </mat-form-field>
+      @if (search.hasError('maxlength')) { <p class="field-error">Search must be 100 characters or fewer.</p> }
+      @if (loading()) { <p role="status">Loading roster…</p> }
+      @if (!loading() && !current.students.content.length) { <p class="empty">No students match this search.</p> }
+      @if (current.students.content.length) {
+        <div class="roster-list">
+          @for (student of current.students.content; track student.enrollmentId) {
+            <article class="student-row">
+              <div class="identity"><app-attendance-photo [url]="student.photoUrl" [name]="student.studentName" />
+                <div><strong>{{ student.studentName }}</strong><span>{{ student.registrationNumber }}</span>
+                  @if (student.overdueWarning; as warning) {
+                    <span class="overdue-warning" role="note">Payment overdue · {{ warning.currencyCode }} {{ warning.totalAmount | number:'1.2-2' }}</span>
+                  }
+                </div></div>
+              <div class="mark-area">
+                @if (editingEnrollmentId() === student.enrollmentId && correctionForm(); as editForm) {
+                  <div class="mark-fields correction-fields" [formGroup]="editForm">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Attendance</mat-label>
+                      <mat-select formControlName="status" [attr.aria-label]="'Correct attendance for ' + student.studentName">
+                        @for (choice of statuses; track choice.value) { <mat-option [value]="choice.value">{{ choice.label }}</mat-option> }
+                      </mat-select></mat-form-field>
+                    @if (editForm.controls.status.value === 'PRESENT' || editForm.controls.status.value === 'LATE') {
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Check-in</mat-label>
+                        <input matInput type="time" formControlName="checkInTime" />
+                      </mat-form-field>
+                    }
+                    @if (editForm.controls.status.value === 'LATE') {
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Minutes late</mat-label>
+                        <input matInput type="number" min="0" step="1" formControlName="lateMinutes" />
+                      </mat-form-field>
+                    }
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="remarks"><mat-label>Remarks</mat-label>
+                      <input matInput formControlName="remarks" maxlength="2000" />
+                    </mat-form-field>
+                    <div class="correction-actions"><button mat-button type="button" (click)="cancelCorrection()">Cancel</button>
+                      <button mat-stroked-button type="button" [disabled]="working() || correctionUnchanged(student)" (click)="confirmCorrection(student)">Review correction</button></div>
+                  </div>
+                } @else if (student.attendance; as mark) {
+                  <div class="saved-mark"><strong>{{ mark.status }}</strong><span>{{ current.session.attendanceSubmittedAt ? 'Submitted' : 'Saved draft' }}</span>
+                    @if (mark.checkInTime) { <span>Check-in {{ mark.checkInTime | slice:0:5 }}</span> }
+                    @if (mark.lateMinutes !== null) { <span>{{ mark.lateMinutes }} min late</span> }
+                    @if (mark.remarks) { <span>{{ mark.remarks }}</span> }
+                    @if (current.session.status !== 'CANCELLED' && current.session.status !== 'RESCHEDULED'
+                         && (!current.session.attendanceSubmittedAt || canCorrectSubmitted())) {
+                      <button mat-button type="button" [disabled]="working()" (click)="beginCorrection(student)">Correct</button>
+                    }
+                  </div>
+                } @else if (!student.eligible) {
+                  <span class="ineligible">{{ reason(student.ineligibleReason) }}</span>
+                } @else if (current.session.attendanceSubmittedAt) {
+                  @if (canCorrectSubmitted()) { <button mat-stroked-button type="button" [disabled]="working()" (click)="beginCorrection(student)">Add missing mark</button> }
+                  @else { <span class="ineligible">Unmarked at submission</span> }
+                } @else {
+                  <div class="mark-fields" [formGroup]="formFor(student)">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Attendance</mat-label>
+                      <mat-select formControlName="status" [attr.aria-label]="'Attendance for ' + student.studentName">
+                        <mat-option value="">Choose status</mat-option>
+                        @for (choice of statuses; track choice.value) { <mat-option [value]="choice.value">{{ choice.label }}</mat-option> }
+                      </mat-select></mat-form-field>
+                    @if (formFor(student).controls.status.value === 'PRESENT' || formFor(student).controls.status.value === 'LATE') {
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Check-in</mat-label>
+                        <input matInput type="time" formControlName="checkInTime" [attr.aria-label]="'Check-in for ' + student.studentName" />
+                      </mat-form-field>
+                    }
+                    @if (formFor(student).controls.status.value === 'LATE') {
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Minutes late</mat-label>
+                        <input matInput type="number" min="0" step="1" formControlName="lateMinutes" [attr.aria-label]="'Minutes late for ' + student.studentName" />
+                      </mat-form-field>
+                    }
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="remarks"><mat-label>Remarks</mat-label>
+                      <input matInput formControlName="remarks" maxlength="2000" [attr.aria-label]="'Remarks for ' + student.studentName" />
+                    </mat-form-field>
+                    @if (formFor(student).dirty && formFor(student).invalid) { <span class="field-error">Choose a valid status and details.</span> }
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </mat-card-content>
+      <mat-paginator [length]="current.students.totalElements" [pageIndex]="page()" [pageSize]="size()"
+        [pageSizeOptions]="[10,20,50,100]" showFirstLastButtons (page)="changePage($event)" aria-label="Student roster pages" />
+    </mat-card>
+    @if (pendingCount()) {
+      <div class="save-bar"><span>{{ pendingCount() }} unsaved {{ pendingCount() === 1 ? 'mark' : 'marks' }}, including marks on other pages.</span>
+        <button mat-button type="button" [disabled]="working()" (click)="clearEdits()">Discard edits</button>
+        <button mat-flat-button type="button" [disabled]="working() || loading()" (click)="saveDraft()">Save draft</button>
+      </div>
+    }
+  }
+</section>

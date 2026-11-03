@@ -153,6 +153,19 @@ public class ClassSession {
     public ClassSession getOriginalSession() { return originalSession; }
     public String getRemarks() { return remarks; }
     public Instant getAttendanceSubmittedAt() { return attendanceSubmittedAt; }
+    public void submitAttendance(Instant now, Long actorId) {
+        requireAttendanceEligible();
+        if (attendanceSubmittedAt != null) {
+            throw new com.ihm.hotelschool.common.web.ConflictException("Attendance was already submitted");
+        }
+        attendanceSubmittedAt = now;
+        updatedAt = now;
+        updatedBy = actorId;
+    }
+    public void noteAttendanceCorrection(Instant now, Long actorId) {
+        updatedAt = now.isAfter(updatedAt) ? now : updatedAt.plusNanos(1);
+        updatedBy = actorId;
+    }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public Long getVersion() { return version; }

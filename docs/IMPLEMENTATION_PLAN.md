@@ -146,10 +146,12 @@ status changes are implemented. Lecturers can now view a minimal student roster
 for currently assigned batches; detailed student profiles and financial records
 remain administrator-only.
 Bundled Sinhala and Tamil card-name fonts are implemented and sample PDFs were
-visually checked. Printed card/scanner compatibility and real SMTP delivery
-still need school-side validation before rollout. Do not mark Phase 6 complete
-until these are done. Use the [Phase 6 rollout checklist](PHASE6_ROLLOUT_CHECKLIST.md)
-for the physical and SMTP checks.
+visually checked. School email validation (6.R2) is complete based on the user
+confirming successful testing and inbox receipt on 3 November 2026, following
+the earlier SMTP ACCEPTED result. Printed card/scanner compatibility still needs
+school-side validation before Phase 6 rollout is complete. Use the
+[Phase 6 rollout checklist](PHASE6_ROLLOUT_CHECKLIST.md) for the recorded evidence
+and remaining physical checks.
 
 Implement:
 
@@ -174,15 +176,15 @@ delivery failures must not roll back enrollment or generated charges. Photos and
 email remain optional. Final card design and token/artifact protection follow the
 [detailed plan](STUDENT_CARDS_QR_AND_DELIVERY_PLAN.md).
 
-Remaining school-side sub-phases (no new product feature is implied):
+School-side rollout sub-phases (no new product feature is implied):
 
 | Sub-phase | Bounded task | Exit check |
 | --- | --- | --- |
 | 6.R1 — Physical card validation | Print a synthetic sample at actual card size; check the photo, multilingual name, front/back alignment, and QR with the intended phone and USB 2D scanner. | Record the printer, stock, scanner, and any design corrections using the [rollout checklist](PHASE6_ROLLOUT_CHECKLIST.md). |
-| 6.R2 — School email validation | Configure school SMTP outside Git; send a synthetic card PDF, test receipt and a controlled failure/retry. | Record provider acceptance and inbox result separately; verify print/download still work with email disabled. |
+| 6.R2 — School email validation — COMPLETE | User confirmed successful email testing and inbox receipt on 3 November 2026; SMTP ACCEPTED was previously reported. | Closed at the user’s request. Separate manual evidence for attachment opening, controlled failure/retry, queued-card replacement/cancellation, and SMTP-disabled print/download was not supplied; retain these as regression checks in the rollout checklist. |
 
-Both checks require school equipment or account access. Record the exact blocker
-if either cannot be performed; do not claim Phase 6 rollout is complete from
+Physical validation (6.R1) still requires school equipment. Record the exact
+blocker if it cannot be performed; do not claim Phase 6 rollout is complete from
 automated tests alone.
 
 ## Phase 7 — Class Schedules and Sessions
@@ -210,11 +212,10 @@ Phase 7.7 implemented on 5 October 2026: lecturers can use Class sessions for
 currently assigned batches, active colleague assignments can be read without
 opening assignment writes, and schedule/lifecycle regressions passed. See
 [the 7.7 report](PHASE7_7_LECTURER_SESSIONS.md).
-Next: Phase 8 — Attendance and QR Scanning. Phase 6 school-side
-rollout checks remain open; the user's request to start Phase 7 advances development
-without claiming those physical/email checks are complete. The user reported SMTP
-ACCEPTED; inbox/PDF receipt, controlled retry and physical equipment checks still
-need recorded evidence.
+Next: Phase 8 — Attendance and QR Scanning. Phase 6 physical card/scanner
+rollout checks remain open. School email validation (6.R2) was closed on
+3 November 2026 at the user’s request after confirmation of successful testing
+and inbox receipt; see the rollout checklist for evidence and regression checks.
 
 Implement:
 
@@ -240,6 +241,27 @@ Implement:
 | 7.7 — Lecturer view and regression | Show only assigned sessions and finish end-to-end schedule checks. | Lecturer scope, duplicate handling, and cancellation/reschedule flows pass. |
 
 ## Phase 8 — Attendance and QR Scanning
+
+Status: Phase 8.6 complete — user confirmed testing and accepted completion on
+4 November 2026. Next: Phase 8.7 — Attendance acceptance. V16 adds attendance persistence
+with one record per enrollment/session and same-batch foreign keys. The
+session-scoped, paginated attendance-sheet API shows all enrolled students with
+eligibility and saved-record state, and lecturer-safe thumbnail access. Session
+edits, cancellation, and rescheduling now reject any saved attendance, including
+drafts. Phase 8.2 adds a manual attendance sheet, atomic draft creation and
+whole-class Mark All Present. Phase 8.3 adds final submission, whole-class
+counts, confirmed corrections, and audit history without another migration.
+On 4 November 2026, submission was updated to explicitly confirm and atomically
+mark remaining unmarked eligible students as Absent; existing marks are preserved
+and historical submitted sheets are not backfilled.
+Phase 8.4 adds restricted enrollment-specific overdue warnings and whole-class
+status counts, also without a migration. Phase 8.5 adds the session-scoped QR
+scan API and V17 capture-source history. Phase 8.6 adds the camera/USB scanning
+panel and printable paper roster, with user testing sign-off recorded in
+[the 8.6 report](PHASE8_6_QR_SCAN_UI.md). Device-specific rollout evidence remains
+tracked separately in the Phase 6 rollout checklist and Phase 14 release review. See
+[the 8.1 report](PHASE8_1_ATTENDANCE_FOUNDATION.md) and
+[the 8.2 report](PHASE8_2_MANUAL_ATTENDANCE.md).
 
 Implement:
 
@@ -283,7 +305,7 @@ See decision 27 in [Decisions and Assumptions](DECISIONS_AND_ASSUMPTIONS.md).
 | 8.3 — Submission and corrections | Add save/submit, completion state, overwrite confirmation, and historical audit. | Duplicate records cannot be created and corrections are traceable. |
 | 8.4 — Warnings and summaries | Add overdue warning with lecturer-safe total and operational attendance summaries. | Overdue never blocks marking; restricted finance remains hidden. |
 | 8.5 — QR scan API | Resolve active card tokens within a selected session; validate card, enrollment, branch, assignment, and duplicate/retry behavior. | Revoked/wrong-batch/unauthorized scans fail safely; successful scans save once with actor and time. |
-| 8.6 — QR scan UI | Add staff phone-camera and USB 2D scanner input, identity display, save feedback, and manual/paper fallback. | Real device checks show success only after server save; denied camera/network failure has a usable fallback. |
+| 8.6 — QR scan UI — COMPLETE (4 November 2026) | Add staff phone-camera and USB 2D scanner input, identity display, save feedback, and manual/paper fallback. | Real device checks show success only after server save; denied camera/network failure has a usable fallback. |
 | 8.7 — Attendance acceptance | Add attendance percentages, absent/late/incomplete-sheet views, and the full manual-plus-scan workflow tests. | Cancelled/excused calculations are stated clearly; Phase 8 acceptance criteria pass. |
 
 The broader exportable attendance report catalogue belongs to Phase 12; Phase 8

@@ -1,0 +1,50 @@
+<main class="print-page">
+  <app-page-header class="screen-heading" eyebrow="Academics" [title]="savedMarks() ? 'Saved attendance' : 'Paper attendance roster'" subtitle="Review the class roster before printing.">
+    <a mat-stroked-button [routerLink]="['/sessions', sessionId, 'attendance']">Back to attendance</a>
+    @if (sheet()) { <button mat-flat-button type="button" (click)="print()">Print</button> }
+  </app-page-header>
+  @if (loading()) { <p role="status">Loading printable roster…</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p><button mat-stroked-button type="button" (click)="load()">Retry</button> }
+  @if (sheet(); as current) {
+    <article class="report-paper" aria-label="Attendance print preview">
+    <header class="report-header">
+      <div class="school-brand">
+        <img src="/assets/branding/ihm-logo.jpg" alt="IHM Hotel School logo" />
+        <div><p class="school-name">IHM Hotel School</p><p class="report-title">{{ savedMarks() ? 'Attendance report' : 'Paper attendance roster' }}</p></div>
+      </div>
+      <div class="class-details">
+        <h2>{{ current.session.batchNumber }}</h2>
+        <p>{{ current.session.courseName }}</p>
+        <p>{{ current.session.sessionDate | date:'EEE, d MMM y' }} · {{ current.session.startTime | slice:0:5 }}–{{ current.session.endTime | slice:0:5 }}</p>
+        <p>{{ current.students.totalElements }} enrolled students · Part {{ page() + 1 }} of {{ pages(current) }}</p>
+        @if (savedMarks()) { <p>{{ current.session.attendanceSubmittedAt ? 'Submitted attendance' : 'Draft attendance' }}</p> }
+      </div>
+    </header>
+    @if (savedMarks()) {
+      <p class="report-summary">Whole class: {{ current.summary.eligibleCount }} eligible · Present {{ current.summary.presentCount }} · Absent {{ current.summary.absentCount }} · Late {{ current.summary.lateCount }} · Excused {{ current.summary.excusedCount }} · Unmarked {{ current.summary.unmarkedCount }}</p>
+    }
+
+      <div class="table-wrap">
+    <table mat-table [dataSource]="current.students.content">
+      <caption class="visually-hidden">Class attendance roster</caption>
+      <ng-container matColumnDef="number"><th mat-header-cell *matHeaderCellDef>#</th><td mat-cell *matCellDef="let student; let i = index">{{ page() * 100 + i + 1 }}</td></ng-container>
+      <ng-container matColumnDef="registration"><th mat-header-cell *matHeaderCellDef>Registration</th><td mat-cell *matCellDef="let student">{{ student.registrationNumber }}</td></ng-container>
+      <ng-container matColumnDef="student"><th mat-header-cell *matHeaderCellDef>Student</th><td mat-cell *matCellDef="let student"><strong>{{ student.studentName }}</strong>@if (!student.eligible) { <small> · Not eligible</small> }</td></ng-container>
+      <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>{{ savedMarks() ? 'Saved status' : 'Present / Absent / Late / Excused' }}</th><td mat-cell *matCellDef="let student">@if (savedMarks()) { <span class="attendance-status">{{ student.attendance?.status ?? (student.eligible ? 'UNMARKED' : 'NOT ELIGIBLE') }}</span> }</td></ng-container>
+      <ng-container matColumnDef="remarks"><th mat-header-cell *matHeaderCellDef>Remarks</th><td mat-cell *matCellDef="let student">@if (savedMarks()) { {{ student.attendance?.remarks }} }</td></ng-container>
+      <tr mat-header-row *matHeaderRowDef="['number', 'registration', 'student', 'status', 'remarks']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['number', 'registration', 'student', 'status', 'remarks'];"></tr>
+    </table>
+      </div>
+    @if (!current.students.content.length) { <p>No students in this part.</p> }
+    @if (!savedMarks()) { <footer>Recorded by: ____________________ &nbsp; Date/time: ____________________</footer> }
+    <p class="report-footer">IHM Hotel School · Part {{ page() + 1 }} of {{ pages(current) }}</p>
+    </article>
+    <nav class="print-actions" aria-label="Roster parts">
+      <span>Part {{ page() + 1 }} of {{ pages(current) }}</span>
+      @if (page() > 0) { <a mat-stroked-button [routerLink]="[]" [queryParams]="{page: page() - 1, mode: savedMarks() ? 'saved' : null}">Previous part</a> }
+      @if (page() + 1 < pages(current)) { <a mat-stroked-button [routerLink]="[]" [queryParams]="{page: page() + 1, mode: savedMarks() ? 'saved' : null}">Next part</a> }
+    </nav>
+
+  }
+</main>

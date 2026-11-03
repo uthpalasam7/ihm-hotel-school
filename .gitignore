@@ -15,3 +15,7 @@ frontend/.angular/
 # Local IDE files
 .idea/
 .vscode/
+
+# Local desktop and browser verification artifacts
+.DS_Store
+.playwright-mcp/

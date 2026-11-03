@@ -68,6 +68,8 @@ export const routes: Routes = [
       },
       { path: 'batches', component: BatchListComponent, canActivate: [roleGuard(['SUPER_ADMIN', 'ADMIN', 'LECTURER'])] },
       { path: 'sessions', loadComponent: () => import('./sessions/session-list.component').then(m => m.SessionListComponent), canActivate: [roleGuard(['SUPER_ADMIN', 'ADMIN', 'LECTURER'])] },
+      { path: 'sessions/:id/attendance/print', loadComponent: () => import('./attendance/attendance-print.component').then(m => m.AttendancePrintComponent), canActivate: [roleGuard(['SUPER_ADMIN', 'ADMIN', 'LECTURER'])] },
+      { path: 'sessions/:id/attendance', loadComponent: () => import('./attendance/attendance-sheet.component').then(m => m.AttendanceSheetComponent), canActivate: [roleGuard(['SUPER_ADMIN', 'ADMIN', 'LECTURER'])], canDeactivate: [unsavedChangesGuard] },
       { path: 'batches/:id/schedule', loadComponent: () => import('./sessions/batch-schedule.component').then(m => m.BatchScheduleComponent), canActivate: [roleGuard(['SUPER_ADMIN', 'ADMIN'])], canDeactivate: [unsavedChangesGuard] },
       { path: 'batches/:id/students', loadComponent: () => import('./enrollments/batch-students.component').then(m => m.BatchStudentsComponent), canActivate: [roleGuard(['SUPER_ADMIN', 'ADMIN', 'LECTURER'])] },
       {

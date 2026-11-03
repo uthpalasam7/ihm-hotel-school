@@ -459,6 +459,13 @@ Cancellation requires a reason.
 
 ## 12. Attendance Screen
 
+Phase 8.2 provides the class-session link, searchable paginated roster,
+individual draft marking, and whole-class Mark All Present. Phase 8.3 adds
+whole-class counts, final submission, confirmed draft corrections, and
+administrator-only corrections after submission. Unsaved new marks remain
+while paging or searching and trigger a leave warning. Overdue warnings and
+QR controls remain later Phase 8 work.
+
 Header:
 
 - Course
@@ -496,11 +503,13 @@ Overdue warning:
 
 Submission:
 
-- Confirm before overwriting existing attendance
-- Warn about unmarked students
+- Confirm before changing a saved mark
+- Show whole-class status counts and require explicit confirmation to mark remaining unmarked eligible students as Absent and submit; preserve existing marks
+- Require at least one eligible enrollment, the class date to have arrived, and no unsaved edits; allow an explicitly confirmed all-Absent class
+- Require an administrator reason for corrections after submission
 - Display success confirmation
 
-### QR Scanning — Planned Phase 8
+### QR Scanning — Phase 8.6
 
 Add Scan student cards to the selected session's attendance sheet. Keep its batch,
 date, time, and lecturer visible. Offer staff-camera and USB QR scanner input, plus
@@ -512,6 +521,11 @@ server-confirmed saves, Already marked, unrecognized/revoked card, ineligible/wr
 batch, cancelled session, and save failures without disclosing unauthorized data.
 Restore scanner input focus after each result and support keyboard operation.
 Do not rely on sound or color alone.
+
+The scanner pauses after each server result for staff to check identity, then
+continues on Scan next. A separate print view shows up to 100 students per
+numbered part for advance paper backup and omits financial details. The phone
+camera must use HTTPS or localhost; physical USB verification is pending.
 
 Scans save Present with check-in time; staff review Late/Absent/Excused through
 existing controls. Repeat scans do not overwrite recorded statuses. Unscanned
@@ -653,3 +667,12 @@ Errors should explain:
 - Whether the action can be retried
 
 Never show raw stack traces.
+
+### Attendance printing
+
+Attendance sheets provide separate **Print saved attendance** and **Print blank
+paper roster** actions. Saved printing shows persisted statuses, remarks, missing
+marks, draft/submitted context and whole-class counts. Unmarked students must
+not be labelled Absent. Both modes exclude financial data and load at most 100
+students per numbered part; staff print each part separately. The print table
+retains horizontal scrolling on narrow screens to preserve column alignment.

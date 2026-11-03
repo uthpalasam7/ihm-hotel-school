@@ -104,12 +104,16 @@ describe('auth route guards', () => {
     currentRoles = ['LECTURER'];
     const children = routes.find(route => route.path === '')?.children ?? [];
     const sessions = children.find(route => route.path === 'sessions');
+    const attendance = children.find(route => route.path === 'sessions/:id/attendance');
     const schedule = children.find(route => route.path === 'batches/:id/schedule');
     expect(sessions?.canActivate).toBeDefined();
+    expect(attendance?.canActivate).toBeDefined();
     expect(schedule?.canActivate).toBeDefined();
     const sessionsGuard = sessions!.canActivate![0] as ReturnType<typeof roleGuard>;
+    const attendanceGuard = attendance!.canActivate![0] as ReturnType<typeof roleGuard>;
     const scheduleGuard = schedule!.canActivate![0] as ReturnType<typeof roleGuard>;
     expect(TestBed.runInInjectionContext(() => sessionsGuard({} as never, state('/sessions')))).toBe(true);
+    expect(TestBed.runInInjectionContext(() => attendanceGuard({} as never, state('/sessions/12/attendance')))).toBe(true);
     const denied = TestBed.runInInjectionContext(() => scheduleGuard({} as never, state('/batches/7/schedule')));
     expect(router.serializeUrl(denied as never)).toBe('/forbidden');
   });

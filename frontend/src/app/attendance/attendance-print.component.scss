@@ -1,0 +1,36 @@
+:host { display: block; min-width: 0; }
+.print-page { display: grid; gap: var(--ihm-space-4); min-width: 0; }
+.report-paper { min-width: 0; background: #fff; color: #292929; padding: clamp(1rem, 3vw, 2.5rem); border: 1px solid var(--ihm-border); box-shadow: 0 2px 8px #0000000a; }
+.report-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; border-bottom: 2px solid #292929; padding-bottom: 1rem; }
+.report-header img { width: 4rem; height: 4rem; object-fit: contain; }
+.report-header p { margin: .3rem 0; font-size: .875rem; }
+.report-header .school-name { font-size: 1.25rem; font-weight: 700; }
+.report-header .report-title { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; }
+.report-header h2 { margin: 0 0 .35rem; font-size: 1.1rem; }
+.school-brand { display: flex; align-items: center; gap: 1rem; }
+.class-details { text-align: right; }
+.report-summary { margin: 1rem 0 0; font-size: .85rem; line-height: 1.6; }
+@media screen and (max-width: 600px) { .class-details { text-align: left; } }
+.table-wrap { overflow-x: auto; margin-top: 1.25rem; }
+table { width: 100%; min-width: 680px; border-collapse: collapse; border: 1px solid #999; background: #fff; }
+th.mat-mdc-header-cell, td.mat-mdc-cell { border: 1px solid #999; padding: .65rem .75rem; color: #292929; font-size: .8rem; text-align: left; overflow-wrap: anywhere; }
+th { background: #f3f3f3; font-weight: 700; }
+tr.mat-mdc-header-row { height: 2.5rem; }
+tr.mat-mdc-row { height: 2.75rem; }
+.report-paper table tbody tr:last-child td.mat-mdc-cell { border-bottom: 1px solid #999; }
+.attendance-status { font-size: .75rem; }
+.report-footer { border-top: 1px solid #ccc; margin: 2rem 0 0; padding-top: .65rem; text-align: right; font-size: .75rem; color: #626262; }
+.print-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; }
+.print-actions span { color: var(--ihm-text-muted); font-size: .875rem; }
+footer { padding-top: 2rem; font-size: .85rem; }
+@media print {
+  .screen-heading, .print-actions { display: none !important; }
+  .print-page { display: block; }
+  .report-paper { border: 0; box-shadow: none; padding: 0; }
+  .table-wrap { overflow: visible; }
+  table { min-width: 0; }
+  th { background: #f3f3f3; print-color-adjust: exact; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  @page { size: A4 landscape; margin: 12mm; }
+}

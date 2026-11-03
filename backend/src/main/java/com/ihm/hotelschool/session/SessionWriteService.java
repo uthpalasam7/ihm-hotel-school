@@ -1,6 +1,7 @@
 package com.ihm.hotelschool.session;
 
 import com.ihm.hotelschool.audit.AuditService;
+import com.ihm.hotelschool.attendance.AttendanceRepository;
 import com.ihm.hotelschool.batch.*;
 import com.ihm.hotelschool.branch.BranchStatus;
 import com.ihm.hotelschool.common.security.CurrentActorService;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class SessionWriteService {
     private final ClassSessionRepository sessions;
+    private final AttendanceRepository attendance;
     private final SessionOverlapRepository overlaps;
     private final CourseBatchRepository batches;
     private final BatchLecturerRepository assignments;
@@ -32,10 +34,10 @@ public class SessionWriteService {
     private final Clock clock;
     private final ZoneId zone;
 
-    public SessionWriteService(ClassSessionRepository sessions, SessionOverlapRepository overlaps, CourseBatchRepository batches,
+    public SessionWriteService(ClassSessionRepository sessions, AttendanceRepository attendance, SessionOverlapRepository overlaps, CourseBatchRepository batches,
             BatchLecturerRepository assignments, UserRepository users, CurrentActorService actors,
             AuditService audit, Clock clock, @Value("${app.timezone:Asia/Colombo}") String timezone) {
-        this.sessions = sessions; this.overlaps = overlaps; this.batches = batches; this.assignments = assignments;
+        this.sessions = sessions; this.attendance = attendance; this.overlaps = overlaps; this.batches = batches; this.assignments = assignments;
         this.users = users; this.actors = actors; this.audit = audit; this.clock = clock; this.zone = ZoneId.of(timezone);
     }
 
@@ -58,6 +60,7 @@ public class SessionWriteService {
         Long batchId = batch.getId();
         if (!batchId.equals(request.batchId())) throw new IllegalArgumentException("A session cannot be moved to another batch");
         requireVersion(session, request.version());
+        requireNoAttendance(session);
         if (session.getStatus() != SessionStatus.SCHEDULED || session.getAttendanceSubmittedAt() != null) {
             throw new ConflictException("Only scheduled sessions without submitted attendance can be edited");
         }
@@ -76,6 +79,7 @@ public class SessionWriteService {
         var actor = writer(auth);
         var session = lockedSession(id, actor);
         requireVersion(session, request.version());
+        requireNoAttendance(session);
         var before = SessionService.response(session);
         session.cancel(request.reason(), clock.instant(), actor.id());
         sessions.flush();
@@ -89,6 +93,7 @@ public class SessionWriteService {
         var actor = writer(auth);
         var original = lockedSession(id, actor);
         requireVersion(original, request.version());
+        requireNoAttendance(original);
         original.requireLifecycleChange();
         var batch = original.getBatch();
         SessionValidation.date(batch, request.newDate());
@@ -120,6 +125,12 @@ public class SessionWriteService {
     private void requireVersion(ClassSession session, Long version) {
         if (version == null || !version.equals(session.getVersion())) {
             throw new ConflictException("Session changed. Reload it before updating.");
+        }
+    }
+
+    private void requireNoAttendance(ClassSession session) {
+        if (attendance.existsBySessionId(session.getId())) {
+            throw new ConflictException("Session has saved attendance and cannot be changed without a confirmed correction");
         }
     }
 

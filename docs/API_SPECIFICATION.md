@@ -2,13 +2,11 @@
 
 Planning update, 20 September 2026: student-card and delivery operations (Phase 6),
 session-scoped QR attendance (Phase 8), and receipt delivery (Phase 10) are approved
-future scope, not currently available endpoints. See the
+scope. The card and Phase 8.5 scan APIs are now implemented; the scanner UI and
+receipt delivery remain future work. See the
 [card, scanning, and delivery plan](STUDENT_CARDS_QR_AND_DELIVERY_PLAN.md).
 
-Define their exact request/response contracts during the corresponding phase:
-authenticated card issuance/preview/PDF/revocation/replacement; optional card and
-receipt email requests with delivery-status/retry access; and duplicate-safe scans
-bound to a session. Keep QR tokens out of URLs and public lookup routes. Apply the
+Keep QR tokens out of URLs and public lookup routes. Apply the
 same server-side role/branch/assignment checks as the underlying resources, return
 only permitted scan details, and distinguish queued delivery from successful
 delivery. This planning update does not claim these routes are implemented.
@@ -771,30 +769,81 @@ existing submitted-attendance field currently blocks such operations.
 
 ### `GET /sessions/{sessionId}/attendance-sheet`
 
+Implemented in Phase 8.1 and extended in 8.2–8.3. Accepts `page` (default 0),
+`size` (default 20, maximum 100), and optional case-insensitive `search`
+(student name or registration number, maximum 100 characters). Search affects
+only roster results; Mark All Present always uses the whole selected class.
+The response uses the shared `PageResponse` shape under
+`students`, ordered by student name then enrollment ID. It includes all
+enrollments in the session's batch, including inactive and later enrollments,
+to preserve visibility of historical marks. `eligible` is true only when the
+session is SCHEDULED or COMPLETED, enrollment status is currently ACTIVE, and
+the enrollment date is no later than the session date. An ineligible row has
+`ineligibleReason` of `SESSION_INELIGIBLE`, `ENROLLMENT_NOT_ACTIVE`, or
+`ENROLLED_AFTER_SESSION`. Eligibility uses current enrollment status because
+dated status history is not stored. Branch access and a lecturer's current
+active batch assignment are checked on every request.
+
 Response:
 
 ```json
 {
   "session": {},
-  "students": [
-    {
+  "summary": { "eligibleCount": 1, "markedCount": 0, "unmarkedCount": 1, "sessionDateReached": true,
+    "presentCount": 0, "absentCount": 0, "lateCount": 0, "excusedCount": 0 },
+  "students": {
+    "content": [{
       "enrollmentId": 500,
+      "studentId": 123,
       "registrationNumber": "2026/PB02/0001",
       "studentName": "Nimal Perera",
       "photoUrl": null,
-      "attendance": null,
-      "paymentWarning": {
-        "overdue": true,
-        "overdueAmount": 10000.00
-      }
-    }
-  ]
+      "enrollmentDate": "2026-06-25",
+      "enrollmentStatus": "ACTIVE",
+      "eligible": true,
+      "ineligibleReason": null,
+  "attendance": null,
+      "overdueWarning": { "totalAmount": 1000.00, "currencyCode": "LKR" }
+    }],
+    "page": 0,
+    "size": 20,
+    "totalElements": 1,
+    "totalPages": 1
+  }
 }
 ```
 
-For lecturers, no detailed financial data is returned.
+`summary` counts the whole class, independent of roster page or search. It
+counts currently eligible students with a saved mark; historical marks for
+currently ineligible enrollments remain visible in their rows but do not count
+as eligible marks. `sessionDateReached` uses the configured school time zone to
+control the Submit attendance action for future classes.
+
+Phase 8.4 adds `presentCount`, `absentCount`, `lateCount`, and `excusedCount`
+for currently eligible saved marks, independent of roster page and search.
+`overdueWarning` is null when no charge in that enrollment is overdue; otherwise
+it contains only the total and currency. It includes positive-payable charges
+whose due date is before today in the configured school time zone, excluding
+paid, waived, and cancelled charges. It never includes other enrollments for
+the same student or charge/payment details. Overdue does not affect attendance
+eligibility or write actions. When a student has a photo, `photoUrl` points to
+`GET /sessions/{sessionId}/attendance-sheet/enrollments/{enrollmentId}/photo`,
+which returns only a thumbnail after the same session/assignment authorization
+and an enrollment-batch check.
 
 ### `PUT /sessions/{sessionId}/attendance`
+
+Implemented in Phase 8.2 for administrators and currently assigned lecturers.
+Creates draft records atomically for 1–500 enrollments in the session batch.
+Each supplied enrollment must currently be attendance-eligible. The session
+must be SCHEDULED or COMPLETED with no submitted attendance. The batch is
+locked, then the session and enrollment state are rechecked before writing.
+Statuses are `PRESENT`, `ABSENT`, `LATE`, and `EXCUSED`. Check-in time is
+optional for PRESENT/LATE, late minutes are optional and non-negative for LATE
+only, and remarks are at most 2,000 characters. Duplicate enrollment IDs,
+cross-batch rows, and invalid details are rejected. An exact retry leaves the
+existing mark and its audit fields unchanged; a different saved value returns
+409. Changes to saved drafts use the correction endpoint below.
 
 Request:
 
@@ -812,8 +861,100 @@ Request:
 }
 ```
 
+Response: `{ "createdCount": 1, "unchangedCount": 0 }`.
+
 ### `POST /sessions/{sessionId}/attendance/mark-all-present`
+Implemented in Phase 8.2. Creates draft PRESENT marks for every currently
+eligible, unmarked enrollment in the selected class across all roster pages,
+regardless of roster search. Existing marks and ineligible enrollments are
+skipped. Uses the same session lock, access, submission, and eligibility checks
+as PUT. Response:
+`{ "createdCount": 20, "skippedExistingCount": 2, "skippedIneligibleCount": 1 }`.
 ### `POST /sessions/{sessionId}/attendance/submit`
+Implemented in Phase 8.3 for administrators and currently assigned lecturers.
+The class date must be today or earlier in the configured school time zone.
+Requires at least one eligible enrollment. After explicit staff confirmation,
+all remaining unmarked eligible students are saved as Absent in the same
+transaction as submission. Existing marks and ineligible enrollments are unchanged;
+a whole class may be submitted as Absent.
+The request supplies the session version and expected whole-class counts, so
+changed rosters or marks return 409 and require a fresh review. A nonzero
+unmarked count also requires `confirmUnmarkedAsAbsent: true`. Submission sets
+`attendanceSubmittedAt` and writes before/after counts and the confirmed absence
+count to the audit log; it does not change the
+session status. Repeated submission returns 409.
+
+```json
+{
+  "sessionVersion": 0,
+  "expectedEligibleCount": 20,
+  "expectedMarkedCount": 18,
+  "expectedUnmarkedCount": 2,
+  "confirmUnmarkedAsAbsent": true
+}
+```
+
+Response contains the final whole-class counts, e.g.
+`{ "eligibleCount": 20, "markedCount": 20, "unmarkedCount": 0, "sessionDateReached": true, "presentCount": 18, "absentCount": 2, "lateCount": 0, "excusedCount": 0 }`.
+
+The old `confirmUnmarked` flag does not authorize absence creation. Clients must
+show the new confirmation before sending `confirmUnmarkedAsAbsent`. Audit failure
+rolls back new absences and submission together. Existing historical submissions
+are not backfilled; administrator corrections remain available.
+
+### `PUT /sessions/{sessionId}/attendance/{enrollmentId}`
+
+Implemented in Phase 8.3. Before submission, an administrator or currently
+assigned lecturer may change an existing saved draft. After submission, only
+an administrator may change an existing mark or add a missing one, with a
+required nonblank reason. A new mark still requires current enrollment
+eligibility; an existing historical mark may be corrected even if that
+enrollment is now inactive. The request includes the current session version
+and the saved mark's `recordVersion`; omit `recordVersion` only when adding a
+missing mark after submission. Stale or unchanged corrections are rejected.
+Each successful correction preserves original `markedBy`/`markedAt`, updates
+`updatedBy`/`updatedAt`, and records old/new values and the reason in the audit
+log. It also advances the session version, so a sheet reviewed before a
+correction cannot be submitted unchanged. The response is the updated
+attendance record.
+
+```json
+{
+  "sessionVersion": 1,
+  "recordVersion": 0,
+  "status": "LATE",
+  "checkInTime": "09:15",
+  "lateMinutes": 15,
+  "remarks": null,
+  "reason": "Corrected from register"
+}
+```
+
+### `POST /sessions/{sessionId}/attendance/scans`
+
+Implemented in Phase 8.5 for administrators and currently assigned lecturers.
+The selected class and active branch are authorized before the opaque QR token
+is resolved. The token is supplied only in the JSON body; it is not returned in
+the response. `captureMethod` is a client-reported value, not device attestation.
+
+```json
+{ "token": "43-character URL-safe card credential", "captureMethod": "CAMERA" }
+```
+
+`captureMethod` is `CAMERA` or `USB_SCANNER`. A new scan is permitted only on the
+class date in the configured school time zone, for an active card, active
+student, and eligible enrollment in that class's batch. It creates a draft
+`PRESENT` mark with server-derived check-in time, original marker, UTC instant,
+and capture source. `201 Created` returns `result: "SAVED"`; `200 OK` returns
+`result: "ALREADY_MARKED"` for a valid repeat with any existing mark, including
+after submission or the class date. Neither changes an existing status.
+Both responses include only enrollment/student IDs, registration number, name,
+optional restricted thumbnail URL and overdue warning, plus the saved mark's
+ID, status, check-in time, marked time, and capture source. Unknown or revoked
+cards and cards without an enrollment in the selected batch return the same
+generic 404 response without student details. New scans on submitted,
+cancelled, rescheduled, or off-date classes are rejected.
+
 ### `GET /students/{studentId}/attendance`
 ### `GET /enrollments/{enrollmentId}/attendance-summary`
 

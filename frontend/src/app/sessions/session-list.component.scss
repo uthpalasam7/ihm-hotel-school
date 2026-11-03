@@ -31,12 +31,13 @@
 .detail-grid { display: grid; gap: var(--ihm-space-3); grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--ihm-space-4) 0; }
 .detail-grid dt { color: var(--ihm-text-muted); font-size: .72rem; font-weight: 700; text-transform: uppercase; }
 .detail-grid dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
-.detail-actions { display: flex; flex-wrap: wrap; gap: var(--ihm-space-2); justify-content: flex-end; }
+.detail-actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--ihm-space-2); justify-content: flex-end; }
 .results-card { overflow: hidden; }
 @media (max-width: 1000px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .filters, .detail-grid { grid-template-columns: 1fr; }
   .filter-actions { justify-content: flex-start; }
+  .detail-actions { justify-content: flex-start; }
   .calendar { overflow-x: auto; min-width: 42rem; }
   .results-card { overflow-x: auto; }
   .calendar-day { min-height: 6rem; }

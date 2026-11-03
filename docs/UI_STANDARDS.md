@@ -77,3 +77,12 @@ before issuing real cards.
 Before finishing a new phase, compare its list and detail pages with Students at
 desktop and mobile widths, inspect any printable output, and record exceptions
 here when a workflow genuinely needs a different pattern.
+
+## Attendance document preview
+
+The attendance print route keeps the shared app page header and shell width.
+Its content is a single white document preview, with school logo, report title,
+compact session details, ruled table, plain status text and part footer. This
+is an intentional exception to screen card/status-chip styling: the preview
+should resemble the printed report. Print media removes app controls, paper
+shadow and preview padding. A narrow-screen table scrolls within the document.

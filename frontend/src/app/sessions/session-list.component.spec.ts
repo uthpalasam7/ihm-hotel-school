@@ -58,6 +58,17 @@ describe('SessionListComponent', () => {
     expect(fixture.nativeElement.querySelector('.sessions-page button')?.textContent).toContain('Add session');
   });
 
+  it('links a selected class to its attendance sheet', async () => {
+    await start(); component.open(session); fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('a[href="/sessions/12/attendance"]');
+    expect(link?.textContent).toContain('Open attendance');
+    const actions = fixture.nativeElement.querySelectorAll('.detail-card .detail-actions');
+    expect(actions.length).toBe(1);
+    expect(actions[0].textContent).toContain('Edit');
+    expect(actions[0].textContent).toContain('Reschedule');
+    expect(actions[0].textContent).toContain('Cancel session');
+  });
+
   it('uses server pagination and selected date filters in list view', async () => {
     await start(); component.setView('list'); component.dateFrom.setValue(new Date(2026, 9, 1));
     component.dateTo.setValue(new Date(2026, 9, 31)); component.applyFilters();
