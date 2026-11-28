@@ -509,6 +509,23 @@ Submission:
 - Require an administrator reason for corrections after submission
 - Display success confirmation
 
+### Attendance overview — Phase 8.7
+
+`/attendance` (navigation: **Attendance**) is available to administrators and
+lecturers; lecturers see only currently assigned batches. Shared filters: batch,
+date range and, for mark views, student name or registration number. Views:
+
+- **Incomplete sheets** (default): held classes, today or earlier, that are not
+  cancelled or rescheduled and not yet submitted, oldest first, with marked versus
+  eligible counts and an Open attendance link.
+- **Absent** and **Late**: saved marks with class, student, batch, late minutes or
+  check-in time, remarks, and whether the sheet is a draft or submitted.
+- **Attendance %**: requires a batch. Shows batch totals, submitted / awaiting /
+  cancelled-or-rescheduled session counts, and per-student Present, Late, Absent,
+  Excused, Not marked and percentage. The calculation rule is always shown.
+
+No financial information appears in any view.
+
 ### QR Scanning — Phase 8.6
 
 Add Scan student cards to the selected session's attendance sheet. Keep its batch,

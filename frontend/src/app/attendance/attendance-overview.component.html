@@ -1,0 +1,225 @@
+<section class="overview-page">
+  <app-page-header eyebrow="Attendance" title="Attendance overview"
+    subtitle="Find sheets still to submit, review absent and late students, and check attendance percentages." />
+
+  <mat-card appearance="outlined" class="filters-card"><mat-card-content>
+    <div class="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Batch</mat-label>
+        <input matInput [formControl]="batchSearch" [matAutocomplete]="batchAuto" placeholder="Search batch number or course" />
+        <mat-autocomplete #batchAuto="matAutocomplete" [displayWith]="displayBatch" (optionSelected)="chooseBatch($event)">
+          @for (option of batchOptions(); track option.id) { <mat-option [value]="option">{{ option.batchNumber }} · {{ option.course.name }}</mat-option> }
+        </mat-autocomplete>
+      </mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>From date</mat-label><input matInput [formControl]="dateFrom" [matDatepicker]="fromPicker" /><mat-datepicker-toggle matIconSuffix [for]="fromPicker" /><mat-datepicker #fromPicker /><mat-hint>DD/MM/YYYY</mat-hint></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>To date</mat-label><input matInput [formControl]="dateTo" [matDatepicker]="toPicker" /><mat-datepicker-toggle matIconSuffix [for]="toPicker" /><mat-datepicker #toPicker /><mat-hint>DD/MM/YYYY</mat-hint></mat-form-field>
+      @if (view() !== 'incomplete') {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Student</mat-label>
+          <input matInput [formControl]="search" maxlength="100" placeholder="Name or registration number" (keyup.enter)="applyFilters()" />
+        </mat-form-field>
+      }
+      <div class="filter-actions">
+        <button mat-flat-button type="button" [disabled]="loading()" (click)="applyFilters()">Apply filters</button>
+        <button mat-button type="button" [disabled]="loading()" (click)="resetFilters()">Reset</button>
+      </div>
+    </div>
+    @if (filterError()) { <p class="error" role="alert">{{ filterError() }}</p> }
+  </mat-card-content></mat-card>
+
+  <nav class="view-switch" aria-label="Attendance views">
+    @for (option of views; track option.value) {
+      <button mat-stroked-button type="button" [class.active]="view() === option.value"
+        [attr.aria-pressed]="view() === option.value" (click)="setView(option.value)">{{ option.label }}</button>
+    }
+  </nav>
+
+  @if (view() === 'percentages') {
+    <aside class="ihm-guidance" aria-label="How attendance percentage is calculated">
+      <span class="ihm-guidance__icon" aria-hidden="true">i</span><div>
+        <strong>How the percentage is calculated</strong>
+        <p>{{ percentages()?.calculation ?? 'Attendance % = (Present + Late) ÷ (Present + Late + Absent) × 100, using submitted attendance sheets only. Excused marks are excluded from both the numerator and the denominator. Cancelled, rescheduled and not-yet-submitted sessions are not counted.' }}</p>
+      </div>
+    </aside>
+  }
+
+  @if (needsBatch()) {
+    <section class="select-batch" aria-live="polite">
+      <strong>Select a batch</strong>
+      <p>Attendance percentages are shown for one batch at a time. Choose a batch above, then apply the filters.</p>
+    </section>
+  } @else {
+    <app-page-state [loading]="loading()" [error]="error()" [empty]="!loading() && !error() && isEmpty()"
+      [emptyTitle]="emptyTitle()" [emptyMessage]="emptyMessage()" (retry)="load()" />
+  }
+
+  @if (view() === 'percentages' && percentages(); as summary) {
+    @if (!loading() && !error()) {
+      <mat-card appearance="outlined" class="summary-card"><mat-card-content>
+        <h2>{{ summary.batchNumber }} · {{ summary.courseName }}</h2>
+        <dl class="summary-grid">
+          <div><dt>Batch attendance</dt><dd class="headline">{{ percentLabel(summary.attendancePercentage) }}</dd></div>
+          <div><dt>Submitted sessions</dt><dd>{{ summary.submittedSessionCount }}</dd></div>
+          <div><dt>Awaiting submission</dt><dd>{{ summary.incompleteSessionCount }}</dd></div>
+          <div><dt>Cancelled or rescheduled</dt><dd>{{ summary.excludedSessionCount }} (not counted)</dd></div>
+          <div><dt>Present</dt><dd>{{ summary.presentCount }}</dd></div>
+          <div><dt>Late</dt><dd>{{ summary.lateCount }}</dd></div>
+          <div><dt>Absent</dt><dd>{{ summary.absentCount }}</dd></div>
+          <div><dt>Excused</dt><dd>{{ summary.excusedCount }} (reported separately)</dd></div>
+        </dl>
+        @if (summary.incompleteSessionCount > 0) {
+          <p class="helper">{{ summary.incompleteSessionCount }} held session(s) are not yet submitted and are not counted.
+            <button mat-button type="button" (click)="setView('incomplete')">Show incomplete sheets</button></p>
+        }
+      </mat-card-content></mat-card>
+    }
+  }
+
+  @if (!loading() && !error() && !needsBatch() && !isEmpty()) {
+    <mat-card appearance="outlined" class="ihm-data-grid">
+      @switch (view()) {
+        @case ('incomplete') {
+          <div class="ihm-desktop-table table-wrap"><table mat-table [dataSource]="incomplete()">
+            <caption class="visually-hidden">Held sessions with attendance not submitted</caption>
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Class</th>
+              <td mat-cell *matCellDef="let row"><strong>{{ row.sessionDate | date:'EEE, d MMM y' }}</strong>
+                <span class="secondary">{{ row.startTime | slice:0:5 }}–{{ row.endTime | slice:0:5 }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="batch">
+              <th mat-header-cell *matHeaderCellDef>Batch</th>
+              <td mat-cell *matCellDef="let row">{{ row.batchNumber }}<span class="secondary">{{ row.courseName }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="lecturer">
+              <th mat-header-cell *matHeaderCellDef>Lecturer</th>
+              <td mat-cell *matCellDef="let row">{{ row.lecturerName || 'Unassigned' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="progress">
+              <th mat-header-cell *matHeaderCellDef>Marked</th>
+              <td mat-cell *matCellDef="let row">{{ row.markedCount }} of {{ row.eligibleCount }}
+                <span class="secondary">{{ row.unmarkedCount }} unmarked</span></td>
+            </ng-container>
+            <ng-container matColumnDef="actions" stickyEnd>
+              <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Actions</span></th>
+              <td mat-cell *matCellDef="let row" class="ihm-sticky-actions">
+                <a mat-stroked-button [routerLink]="['/sessions', row.sessionId, 'attendance']">Open attendance</a></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="incompleteColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: incompleteColumns"></tr>
+          </table></div>
+          <div class="ihm-mobile-cards" aria-label="Incomplete attendance sheets">
+            @for (row of incomplete(); track row.sessionId) {
+              <article class="ihm-mobile-card">
+                <div class="ihm-mobile-card__heading">
+                  <div><h2>{{ row.sessionDate | date:'EEE, d MMM y' }}</h2><p>{{ row.batchNumber }} · {{ row.startTime | slice:0:5 }}–{{ row.endTime | slice:0:5 }}</p></div>
+                </div>
+                <dl class="ihm-mobile-card__details">
+                  <div><dt>Lecturer</dt><dd>{{ row.lecturerName || 'Unassigned' }}</dd></div>
+                  <div><dt>Marked</dt><dd>{{ row.markedCount }} of {{ row.eligibleCount }}</dd></div>
+                </dl>
+                <div class="ihm-mobile-card__actions"><a mat-stroked-button [routerLink]="['/sessions', row.sessionId, 'attendance']">Open attendance</a></div>
+              </article>
+            }
+          </div>
+        }
+        @case ('percentages') {
+          <div class="ihm-desktop-table table-wrap"><table mat-table [dataSource]="percentageRows()">
+            <caption class="visually-hidden">Attendance percentage by student</caption>
+            <ng-container matColumnDef="student">
+              <th mat-header-cell *matHeaderCellDef>Student</th>
+              <td mat-cell *matCellDef="let row"><strong>{{ row.studentName }}</strong>
+                <span class="secondary">{{ row.registrationNumber }}</span>
+                @if (row.enrollmentStatus !== 'ACTIVE') { <app-status-chip [value]="row.enrollmentStatus" /> }</td>
+            </ng-container>
+            <ng-container matColumnDef="present"><th mat-header-cell *matHeaderCellDef class="number">Present</th><td mat-cell *matCellDef="let row" class="number">{{ row.presentCount }}</td></ng-container>
+            <ng-container matColumnDef="late"><th mat-header-cell *matHeaderCellDef class="number">Late</th><td mat-cell *matCellDef="let row" class="number">{{ row.lateCount }}</td></ng-container>
+            <ng-container matColumnDef="absent"><th mat-header-cell *matHeaderCellDef class="number">Absent</th><td mat-cell *matCellDef="let row" class="number">{{ row.absentCount }}</td></ng-container>
+            <ng-container matColumnDef="excused"><th mat-header-cell *matHeaderCellDef class="number">Excused</th><td mat-cell *matCellDef="let row" class="number">{{ row.excusedCount }}</td></ng-container>
+            <ng-container matColumnDef="unmarked"><th mat-header-cell *matHeaderCellDef class="number">Not marked</th><td mat-cell *matCellDef="let row" class="number">{{ row.unmarkedCount ?? '—' }}</td></ng-container>
+            <ng-container matColumnDef="percentage">
+              <th mat-header-cell *matHeaderCellDef class="number">Attendance</th>
+              <td mat-cell *matCellDef="let row" class="number"><strong>{{ percentLabel(row.attendancePercentage) }}</strong></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="percentageColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: percentageColumns"></tr>
+          </table></div>
+          <div class="ihm-mobile-cards" aria-label="Attendance percentage by student">
+            @for (row of percentageRows(); track row.enrollmentId) {
+              <article class="ihm-mobile-card">
+                <div class="ihm-mobile-card__heading">
+                  <div><h2>{{ row.studentName }}</h2><p>{{ row.registrationNumber }}</p></div>
+                  <strong>{{ percentLabel(row.attendancePercentage) }}</strong>
+                </div>
+                <dl class="ihm-mobile-card__details">
+                  <div><dt>Present</dt><dd>{{ row.presentCount }}</dd></div>
+                  <div><dt>Late</dt><dd>{{ row.lateCount }}</dd></div>
+                  <div><dt>Absent</dt><dd>{{ row.absentCount }}</dd></div>
+                  <div><dt>Excused</dt><dd>{{ row.excusedCount }}</dd></div>
+                  <div><dt>Not marked</dt><dd>{{ row.unmarkedCount ?? '—' }}</dd></div>
+                </dl>
+              </article>
+            }
+          </div>
+        }
+        @default {
+          <div class="ihm-desktop-table table-wrap"><table mat-table [dataSource]="records()">
+            <caption class="visually-hidden">{{ view() === 'absent' ? 'Absent' : 'Late' }} attendance marks</caption>
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Class</th>
+              <td mat-cell *matCellDef="let row"><strong>{{ row.sessionDate | date:'EEE, d MMM y' }}</strong>
+                <span class="secondary">{{ row.startTime | slice:0:5 }}–{{ row.endTime | slice:0:5 }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="student">
+              <th mat-header-cell *matHeaderCellDef>Student</th>
+              <td mat-cell *matCellDef="let row">{{ row.studentName }}<span class="secondary">{{ row.registrationNumber }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="batch">
+              <th mat-header-cell *matHeaderCellDef>Batch</th>
+              <td mat-cell *matCellDef="let row">{{ row.batchNumber }}<span class="secondary">{{ row.courseName }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="detail">
+              <th mat-header-cell *matHeaderCellDef>Details</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.status === 'LATE') {
+                  {{ row.lateMinutes !== null ? row.lateMinutes + ' min late' : 'Late' }}
+                  @if (row.checkInTime) { <span class="secondary">Checked in {{ row.checkInTime | slice:0:5 }}</span> }
+                } @else { <app-status-chip [value]="row.status" /> }
+                @if (row.remarks) { <span class="secondary">{{ row.remarks }}</span> }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="sheet">
+              <th mat-header-cell *matHeaderCellDef>Sheet</th>
+              <td mat-cell *matCellDef="let row"><app-status-chip [value]="row.attendanceSubmitted ? 'SUBMITTED' : 'DRAFT'" /></td>
+            </ng-container>
+            <ng-container matColumnDef="actions" stickyEnd>
+              <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Actions</span></th>
+              <td mat-cell *matCellDef="let row" class="ihm-sticky-actions">
+                <a mat-button [routerLink]="['/sessions', row.sessionId, 'attendance']">Open sheet</a></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="recordColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: recordColumns"></tr>
+          </table></div>
+          <div class="ihm-mobile-cards" [attr.aria-label]="(view() === 'absent' ? 'Absent' : 'Late') + ' attendance marks'">
+            @for (row of records(); track row.attendanceId) {
+              <article class="ihm-mobile-card">
+                <div class="ihm-mobile-card__heading">
+                  <div><h2>{{ row.studentName }}</h2><p>{{ row.registrationNumber }} · {{ row.batchNumber }}</p></div>
+                  <app-status-chip [value]="row.attendanceSubmitted ? 'SUBMITTED' : 'DRAFT'" />
+                </div>
+                <dl class="ihm-mobile-card__details">
+                  <div><dt>Class</dt><dd>{{ row.sessionDate | date:'d MMM y' }}, {{ row.startTime | slice:0:5 }}</dd></div>
+                  @if (row.status === 'LATE') { <div><dt>Late by</dt><dd>{{ row.lateMinutes !== null ? row.lateMinutes + ' min' : 'Not recorded' }}</dd></div> }
+                  @if (row.remarks) { <div><dt>Remarks</dt><dd>{{ row.remarks }}</dd></div> }
+                </dl>
+                <div class="ihm-mobile-card__actions"><a mat-stroked-button [routerLink]="['/sessions', row.sessionId, 'attendance']">Open sheet</a></div>
+              </article>
+            }
+          </div>
+        }
+      }
+      <mat-paginator [length]="total()" [pageIndex]="page()" [pageSize]="size()"
+        [pageSizeOptions]="[10, 20, 50, 100]" [showFirstLastButtons]="true"
+        (page)="changePage($event)" aria-label="Attendance overview pages" />
+    </mat-card>
+  }
+</section>

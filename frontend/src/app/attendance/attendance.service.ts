@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { AttendanceCorrection, AttendanceMark, AttendanceRecord, AttendanceSaveResult, AttendanceScanResult, AttendanceSheet, AttendanceSummary, MarkAllResult, ScanCaptureMethod } from './attendance.models';
+import { PageResponse } from '../shared/page.model';
+import { AttendanceCorrection, AttendanceMark, AttendanceOverviewFilters, AttendanceRecord, AttendanceRecordRow, AttendanceSaveResult, AttendanceScanResult, AttendanceSheet, AttendanceStatus, AttendanceSummary, BatchAttendancePercentages, IncompleteSession, MarkAllResult, ScanCaptureMethod } from './attendance.models';
 
 @Injectable({ providedIn: 'root' })
 export class AttendanceService {
@@ -34,4 +35,29 @@ export class AttendanceService {
   scan(sessionId: number, token: string, captureMethod: ScanCaptureMethod) {
     return this.http.post<AttendanceScanResult>(`/api/v1/sessions/${sessionId}/attendance/scans`, { token, captureMethod });
   }
+
+  incompleteSessions(filters: AttendanceOverviewFilters) {
+    return this.http.get<PageResponse<IncompleteSession>>('/api/v1/attendance/incomplete-sessions', { params: overviewParams(filters) });
+  }
+
+  records(status: Extract<AttendanceStatus, 'ABSENT' | 'LATE'>, filters: AttendanceOverviewFilters) {
+    return this.http.get<PageResponse<AttendanceRecordRow>>('/api/v1/attendance/records', {
+      params: overviewParams(filters).set('status', status),
+    });
+  }
+
+  percentages(batchId: number, filters: AttendanceOverviewFilters) {
+    return this.http.get<BatchAttendancePercentages>(`/api/v1/attendance/batches/${batchId}/percentages`, {
+      params: overviewParams({ ...filters, batchId: undefined }),
+    });
+  }
+}
+
+function overviewParams(filters: AttendanceOverviewFilters): HttpParams {
+  let params = new HttpParams().set('page', filters.page).set('size', filters.size);
+  if (filters.batchId) params = params.set('batchId', filters.batchId);
+  if (filters.dateFrom) params = params.set('dateFrom', filters.dateFrom);
+  if (filters.dateTo) params = params.set('dateTo', filters.dateTo);
+  if (filters.search?.trim()) params = params.set('search', filters.search.trim());
+  return params;
 }

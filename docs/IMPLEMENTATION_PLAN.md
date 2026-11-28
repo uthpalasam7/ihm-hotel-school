@@ -136,7 +136,7 @@ Implement:
 
 ## Phase 6 — Enrollment, Charge Generation, and Student Cards
 
-Status: In progress. Enrollment and atomic charge creation are implemented with
+Status: Complete — school-side rollout checks closed on 28 November 2026. Enrollment and atomic charge creation are implemented with
 migration V9. One revocable student-level QR card, two-sided printable PDF,
 card history, and branch-authorized issue/replacement/cancellation are implemented
 with migration V10. Optional staff-confirmed card email, durable delivery status,
@@ -148,10 +148,11 @@ remain administrator-only.
 Bundled Sinhala and Tamil card-name fonts are implemented and sample PDFs were
 visually checked. School email validation (6.R2) is complete based on the user
 confirming successful testing and inbox receipt on 3 November 2026, following
-the earlier SMTP ACCEPTED result. Printed card/scanner compatibility still needs
-school-side validation before Phase 6 rollout is complete. Use the
+the earlier SMTP ACCEPTED result. Physical card/scanner validation (6.R1) was
+closed on 28 November 2026 at the user's request, so the Phase 6 school-side
+rollout checks are complete. See the
 [Phase 6 rollout checklist](PHASE6_ROLLOUT_CHECKLIST.md) for the recorded evidence
-and remaining physical checks.
+and the regression checks to keep.
 
 Implement:
 
@@ -180,12 +181,11 @@ School-side rollout sub-phases (no new product feature is implied):
 
 | Sub-phase | Bounded task | Exit check |
 | --- | --- | --- |
-| 6.R1 — Physical card validation | Print a synthetic sample at actual card size; check the photo, multilingual name, front/back alignment, and QR with the intended phone and USB 2D scanner. | Record the printer, stock, scanner, and any design corrections using the [rollout checklist](PHASE6_ROLLOUT_CHECKLIST.md). |
+| 6.R1 — Physical card validation — COMPLETE | Print a synthetic sample at actual card size; check the photo, multilingual name, front/back alignment, and QR with the intended phone and USB 2D scanner. | Closed at the user’s request on 28 November 2026. Printer, stock, scanner model and design-correction details were not supplied; record them in the deployment notes when known and keep the [rollout checklist](PHASE6_ROLLOUT_CHECKLIST.md) steps as regression checks. |
 | 6.R2 — School email validation — COMPLETE | User confirmed successful email testing and inbox receipt on 3 November 2026; SMTP ACCEPTED was previously reported. | Closed at the user’s request. Separate manual evidence for attachment opening, controlled failure/retry, queued-card replacement/cancellation, and SMTP-disabled print/download was not supplied; retain these as regression checks in the rollout checklist. |
 
-Physical validation (6.R1) still requires school equipment. Record the exact
-blocker if it cannot be performed; do not claim Phase 6 rollout is complete from
-automated tests alone.
+Both school-side rollout sub-phases are closed on the user's confirmation, not
+on automated tests alone.
 
 ## Phase 7 — Class Schedules and Sessions
 
@@ -212,10 +212,10 @@ Phase 7.7 implemented on 5 October 2026: lecturers can use Class sessions for
 currently assigned batches, active colleague assignments can be read without
 opening assignment writes, and schedule/lifecycle regressions passed. See
 [the 7.7 report](PHASE7_7_LECTURER_SESSIONS.md).
-Next: Phase 8 — Attendance and QR Scanning. Phase 6 physical card/scanner
-rollout checks remain open. School email validation (6.R2) was closed on
-3 November 2026 at the user’s request after confirmation of successful testing
-and inbox receipt; see the rollout checklist for evidence and regression checks.
+Next: Phase 8 — Attendance and QR Scanning. Phase 6 rollout checks are complete:
+school email validation (6.R2) was closed on 3 November 2026 and physical
+card/scanner validation (6.R1) on 28 November 2026, both at the user’s request;
+see the rollout checklist for evidence and regression checks.
 
 Implement:
 
@@ -242,8 +242,10 @@ Implement:
 
 ## Phase 8 — Attendance and QR Scanning
 
-Status: Phase 8.6 complete — user confirmed testing and accepted completion on
-4 November 2026. Next: Phase 8.7 — Attendance acceptance. V16 adds attendance persistence
+Status: Phase 8.7 implemented on 28 November 2026 and awaiting user acceptance;
+see [the 8.7 report](PHASE8_7_ATTENDANCE_ACCEPTANCE.md). It adds the Attendance
+overview (incomplete sheets, absent and late marks, batch attendance percentages)
+with no migration. Phase 8.6 was accepted by the user on 4 November 2026. V16 adds attendance persistence
 with one record per enrollment/session and same-batch foreign keys. The
 session-scoped, paginated attendance-sheet API shows all enrolled students with
 eligibility and saved-record state, and lecturer-safe thumbnail access. Session
@@ -306,7 +308,7 @@ See decision 27 in [Decisions and Assumptions](DECISIONS_AND_ASSUMPTIONS.md).
 | 8.4 — Warnings and summaries | Add overdue warning with lecturer-safe total and operational attendance summaries. | Overdue never blocks marking; restricted finance remains hidden. |
 | 8.5 — QR scan API | Resolve active card tokens within a selected session; validate card, enrollment, branch, assignment, and duplicate/retry behavior. | Revoked/wrong-batch/unauthorized scans fail safely; successful scans save once with actor and time. |
 | 8.6 — QR scan UI — COMPLETE (4 November 2026) | Add staff phone-camera and USB 2D scanner input, identity display, save feedback, and manual/paper fallback. | Real device checks show success only after server save; denied camera/network failure has a usable fallback. |
-| 8.7 — Attendance acceptance | Add attendance percentages, absent/late/incomplete-sheet views, and the full manual-plus-scan workflow tests. | Cancelled/excused calculations are stated clearly; Phase 8 acceptance criteria pass. |
+| 8.7 — Attendance acceptance — IMPLEMENTED (28 November 2026, awaiting acceptance) | Add attendance percentages, absent/late/incomplete-sheet views, and the full manual-plus-scan workflow tests. | Cancelled/excused calculations are stated clearly; Phase 8 acceptance criteria pass. |
 
 The broader exportable attendance report catalogue belongs to Phase 12; Phase 8
 provides the operational views needed to complete attendance safely.

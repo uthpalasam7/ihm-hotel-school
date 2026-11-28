@@ -15,6 +15,10 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Locale;
 import java.util.Set;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -60,23 +64,7 @@ public class SessionService {
         if (branchId != null) actor.requireBranchAccess(Set.of(branchId));
         if (batchId != null) authorize(batch(batchId), actor, today);
 
-        Specification<ClassSession> spec = (root, query, cb) -> actor.superAdmin() ? cb.conjunction()
-                : root.get("batch").get("branch").get("id").in(actor.branchIds());
-        // An EXISTS subquery scopes both the rows and the pagination count without multiplying rows.
-        if (!actor.superAdmin() && !actor.admin()) {
-            spec = spec.and((root, query, cb) -> {
-                var subquery = query.subquery(Long.class);
-                var assignment = subquery.from(BatchLecturer.class);
-                subquery.select(assignment.get("id")).where(
-                        cb.equal(assignment.get("batch").get("id"), root.get("batch").get("id")),
-                        cb.equal(assignment.get("lecturer").get("id"), actor.id()),
-                        cb.equal(assignment.get("status"), BatchLecturerStatus.ACTIVE),
-                        cb.lessThanOrEqualTo(assignment.get("assignmentStartDate"), today),
-                        cb.or(cb.isNull(assignment.get("assignmentEndDate")),
-                                cb.greaterThanOrEqualTo(assignment.get("assignmentEndDate"), today)));
-                return cb.exists(subquery);
-            });
-        }
+        Specification<ClassSession> spec = (root, query, cb) -> readableBatch(root.<CourseBatch>get("batch"), actor, today, query, cb);
         if (branchId != null) spec = spec.and((root, query, cb) -> cb.equal(root.get("batch").get("branch").get("id"), branchId));
         if (batchId != null) spec = spec.and((root, query, cb) -> cb.equal(root.get("batch").get("id"), batchId));
         if (lecturerId != null) spec = spec.and((root, query, cb) -> cb.equal(root.get("lecturer").get("id"), lecturerId));
@@ -94,6 +82,47 @@ public class SessionService {
                 .orElseThrow(() -> new NotFoundException("Session was not found"));
         authorize(session.getBatch(), actor, LocalDate.now(clock.withZone(zone)));
         return response(session);
+    }
+
+    /**
+     * Restricts a batch path to the caller's branches and, for lecturers, to batches with a
+     * current active assignment. An EXISTS subquery scopes both rows and pagination counts
+     * without multiplying rows. Shared by session and attendance read views.
+     */
+    public static Predicate readableBatch(Path<CourseBatch> batch, CurrentActor actor, LocalDate today,
+            CriteriaQuery<?> query, CriteriaBuilder cb) {
+        if (actor.superAdmin()) return cb.conjunction();
+        Predicate branch = batch.get("branch").get("id").in(actor.branchIds());
+        if (actor.admin()) return branch;
+        var subquery = query.subquery(Long.class);
+        var assignment = subquery.from(BatchLecturer.class);
+        subquery.select(assignment.get("id")).where(
+                cb.equal(assignment.get("batch").get("id"), batch.get("id")),
+                cb.equal(assignment.get("lecturer").get("id"), actor.id()),
+                cb.equal(assignment.get("status"), BatchLecturerStatus.ACTIVE),
+                cb.lessThanOrEqualTo(assignment.get("assignmentStartDate"), today),
+                cb.or(cb.isNull(assignment.get("assignmentEndDate")),
+                        cb.greaterThanOrEqualTo(assignment.get("assignmentEndDate"), today)));
+        return cb.and(branch, cb.exists(subquery));
+    }
+
+    /** Loads a batch and applies the same branch and current-assignment read checks as sessions. */
+    public CourseBatch readableBatch(Long batchId, Authentication auth) {
+        CurrentActor actor = reader(auth);
+        positive(batchId, "Batch id");
+        CourseBatch batch = batch(batchId);
+        authorize(batch, actor, LocalDate.now(clock.withZone(zone)));
+        return batch;
+    }
+
+    /** Authorizes optional branch/batch filters for a list and returns the reading actor. */
+    public CurrentActor listReader(Long branchId, Long batchId, Authentication auth) {
+        CurrentActor actor = reader(auth);
+        positive(branchId, "Branch id");
+        positive(batchId, "Batch id");
+        if (branchId != null) actor.requireBranchAccess(Set.of(branchId));
+        if (batchId != null) authorize(batch(batchId), actor, LocalDate.now(clock.withZone(zone)));
+        return actor;
     }
 
     private CurrentActor reader(Authentication auth) {

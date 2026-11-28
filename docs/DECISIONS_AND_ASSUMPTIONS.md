@@ -42,6 +42,13 @@
     the proposed pilot after Phase 8; observe staff using test records and improve
     confusing screens or instructions. These are planned additions, not implemented.
 
+28. Phase 8.7 (28 November 2026): an "eligible completed session" for attendance
+    percentages is a Scheduled or Completed session whose attendance sheet has been
+    submitted. Draft and unsubmitted held sessions are listed as incomplete and not
+    counted. Unmarked sessions on historical submitted sheets are shown separately
+    and not counted as Absent. The session status is not changed to Completed by
+    submission. This can be changed by the project owner.
+
 ## Technical Decisions
 
 1. Angular frontend.

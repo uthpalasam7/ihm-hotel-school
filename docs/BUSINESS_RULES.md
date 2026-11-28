@@ -105,6 +105,18 @@ Recommended percentage:
 
 For the initial implementation, Excused is excluded from both the numerator and denominator.
 
+Phase 8.7 applies this as:
+
+```text
+(Present + Late) / (Present + Late + Absent) × 100, rounded to one decimal place
+```
+
+A session counts as an "eligible completed session" once its attendance sheet is
+submitted and it is Scheduled or Completed. Cancelled and rescheduled sessions,
+held sessions not yet submitted, and draft marks are not counted. A student with
+no counted marks has no percentage rather than 0%. Unmarked sessions on
+historical submitted sheets are reported separately and never treated as Absent.
+
 ## 8. Fee Plan Rules
 
 1. The batch fee plan contains:

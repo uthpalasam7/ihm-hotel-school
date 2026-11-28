@@ -1,6 +1,6 @@
 # IHM Hotel School Management System
 
-The IHM Hotel School Management System includes enrollment, automatic charges, student QR cards, optional card email, regular schedule generation, and administrator and lecturer class-session management. Phase 6 school email validation is complete; physical card/scanner rollout checks remain pending.
+The IHM Hotel School Management System includes enrollment, automatic charges, student QR cards, optional card email, regular schedule generation, and administrator and lecturer class-session management. Phase 6 school rollout checks (physical card/scanner validation and school email validation) are complete.
 
 ## Stack
 
@@ -252,13 +252,17 @@ Implemented:
   QR camera/USB scanning, and blank/saved attendance printing; Phase 8.6 completed
   with user testing confirmation on 4 November 2026
   ([8.6 report](docs/PHASE8_6_QR_SCAN_UI.md))
+- Attendance overview for administrators and assigned lecturers: held sessions awaiting
+  submission, absent and late marks, and batch/student attendance percentages with
+  the Excused and cancelled-session rule stated on screen
+  ([8.7 report](docs/PHASE8_7_ATTENDANCE_ACCEPTANCE.md))
 
 Not implemented yet:
 
 - Phase 6 school email validation completed on 3 November 2026 following user-confirmed inbox receipt
-- Remaining Phase 6 rollout checks: physical card and scanner validation
-- Follow [the Phase 6 rollout checklist](docs/PHASE6_ROLLOUT_CHECKLIST.md) for recorded email validation and the remaining school hardware checks
-- Phase 8.7 attendance acceptance: percentages, absent/late/incomplete-session views and full workflow tests
+- Phase 6 physical card and scanner validation (6.R1) closed on 28 November 2026 at the user's request
+- See [the Phase 6 rollout checklist](docs/PHASE6_ROLLOUT_CHECKLIST.md) for the recorded evidence and the regression checks to keep
+- Phase 8.7 user acceptance (implemented 28 November 2026; awaiting sign-off)
 - Payment, report, and audit-view workflows
 - Future work is divided into bounded numbered tasks in the
   [implementation plan](docs/IMPLEMENTATION_PLAN.md); start with the first

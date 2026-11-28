@@ -955,8 +955,47 @@ cards and cards without an enrollment in the selected batch return the same
 generic 404 response without student details. New scans on submitted,
 cancelled, rescheduled, or off-date classes are rejected.
 
+### Attendance overview — Phase 8.7
+
+Read-only, for `SUPER_ADMIN`, `ADMIN` and currently assigned lecturers. Each
+endpoint validates `X-Active-Branch-Id`. List endpoints default `branchId` to the
+active branch and scope rows to the caller's branches and, for lecturers, current
+active assignments; a supplied `batchId` outside that scope returns 403. Responses
+contain no financial data. `page`/`size` follow the standard rules (size capped at 100).
+`dateFrom`/`dateTo` are optional ISO dates filtering the session date; a reversed range is 400.
+
+#### `GET /attendance/incomplete-sessions?batchId&dateFrom&dateTo&page&size`
+
+Scheduled or Completed sessions dated today or earlier (school time zone) with no
+`attendanceSubmittedAt`, oldest first. Each row: `sessionId`, date and times,
+`batchId`, `batchNumber`, `courseName`, `lecturerId`, `lecturerName`, `topic`,
+`eligibleCount`, `markedCount`, `unmarkedCount` (counts of currently eligible
+enrollments, matching the attendance sheet summary).
+
+#### `GET /attendance/records?status&batchId&dateFrom&dateTo&search&page&size`
+
+`status` is required: `PRESENT`, `ABSENT`, `LATE` or `EXCUSED` (case-insensitive).
+`search` matches student name or registration number (at most 100 characters).
+Newest class first. Each row: `attendanceId`, `sessionId`, date and times, batch
+fields, `enrollmentId`, `registrationNumber`, `studentName`, `status`,
+`checkInTime`, `lateMinutes`, `remarks`, and `attendanceSubmitted` (false for draft marks).
+
+#### `GET /attendance/batches/{batchId}/percentages?dateFrom&dateTo&search&page&size`
+
+Batch totals (unaffected by `search` and paging): `submittedSessionCount`,
+`incompleteSessionCount`, `excludedSessionCount` (cancelled or rescheduled),
+`presentCount`, `lateCount`, `absentCount`, `excusedCount`, `attendancePercentage`
+and a `calculation` sentence. `students` is a page of enrollments (all statuses)
+with the same four counts, `countedMarks` (Present + Late + Absent), `unmarkedCount`
+(submitted sessions since enrollment without a mark; null for inactive enrollments)
+and `attendancePercentage`. Percentages are
+`(Present + Late) ÷ (Present + Late + Absent) × 100`, one decimal place, from
+submitted sheets only; Excused is excluded from both parts; null when nothing is counted.
+
 ### `GET /students/{studentId}/attendance`
 ### `GET /enrollments/{enrollmentId}/attendance-summary`
+
+Not implemented yet; the batch percentages endpoint above covers the Phase 8.7 need.
 
 Bulk attendance operations must be transactional.
 

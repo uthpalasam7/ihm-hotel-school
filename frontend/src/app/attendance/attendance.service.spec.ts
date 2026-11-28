@@ -33,3 +33,34 @@ describe('AttendanceService scan', () => {
     request.flush({ result: 'SAVED' });
   });
 });
+
+describe('AttendanceService overview', () => {
+  let api: AttendanceService;
+  let http: HttpTestingController;
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    api = TestBed.inject(AttendanceService); http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => http.verify());
+
+  it('sends only applied overview filters as query parameters', () => {
+    api.records('ABSENT', { page: 1, size: 50, batchId: 7, dateFrom: '2026-07-01', search: '  ' }).subscribe();
+    const request = http.expectOne(r => r.url === '/api/v1/attendance/records');
+    expect(request.request.params.keys().sort()).toEqual(['batchId', 'dateFrom', 'page', 'size', 'status']);
+    expect(request.request.params.get('status')).toBe('ABSENT');
+    request.flush({ content: [], page: 1, size: 50, totalElements: 0, totalPages: 0 });
+  });
+
+  it('puts the batch in the percentages path rather than the query', () => {
+    api.percentages(7, { page: 0, size: 20, batchId: 7, search: 'Ali' }).subscribe();
+    const request = http.expectOne(r => r.url === '/api/v1/attendance/batches/7/percentages');
+    expect(request.request.params.get('batchId')).toBeNull();
+    expect(request.request.params.get('search')).toBe('Ali');
+    request.flush({});
+  });
+
+  it('requests incomplete sessions', () => {
+    api.incompleteSessions({ page: 0, size: 20 }).subscribe();
+    http.expectOne(r => r.url === '/api/v1/attendance/incomplete-sessions').flush({ content: [] });
+  });
+});

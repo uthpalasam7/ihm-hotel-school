@@ -4,12 +4,22 @@ Phase 6 can create and print a student QR card, but scanning it to mark class
 attendance is planned for Phase 8 after class sessions exist. These checks
 verify the card and delivery foundations only.
 
-Status as of 3 November 2026: **School email validation (6.R2) complete** at the
-user’s request. The user confirmed testing and receiving the email; SMTP
-`ACCEPTED` had previously been reported. Physical card/scanner validation (6.R1)
-remains open.
+Status as of 28 November 2026: **Phase 6 rollout checks complete.**
 
-## Physical card check
+- **School email validation (6.R2)** closed on 3 November 2026 at the user’s
+  request. The user confirmed testing and receiving the email; SMTP `ACCEPTED`
+  had previously been reported.
+- **Physical card/scanner validation (6.R1)** closed on 28 November 2026 at the
+  user’s request.
+
+## Physical card check — complete
+
+Completion evidence: the user asked on 28 November 2026 for 6.R1 to be marked
+complete. The printer, card stock, staff phone/browser, USB 2D scanner model and
+any design corrections were not supplied in that request and are not recorded
+here; add them to the deployment notes when known. Completion does not assert
+that each step below was individually observed. Keep the steps as regression
+checks whenever card artwork, PDF layout, or scanning hardware changes.
 
 1. Use a test student with no real personal data. Enroll the student, then open
    **Students → Student card** and issue a card.
