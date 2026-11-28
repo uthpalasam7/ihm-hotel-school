@@ -21,6 +21,7 @@ describe('UserListComponent', () => {
     resetPassword: ReturnType<typeof vi.fn>;
   };
   let dialog: { open: ReturnType<typeof vi.fn> };
+  let authRole: string;
 
   const user: UserAccount = {
     id: 20,
@@ -47,6 +48,7 @@ describe('UserListComponent', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    authRole = 'ADMIN';
     userService = {
       roles: vi.fn(() => of([
         { id: 2, code: 'ADMIN', name: 'Administrator' },
@@ -91,7 +93,7 @@ describe('UserListComponent', () => {
           },
         },
         { provide: MatDialog, useValue: dialog },
-        { provide: AuthService, useValue: { currentUser: () => ({ id: 1 }) } },
+        { provide: AuthService, useValue: { currentUser: () => ({ id: 1 }), hasAnyRole: (roles: string[]) => roles.includes(authRole) } },
         { provide: NotificationService, useValue: { success: vi.fn(), error: vi.fn() } },
       ],
     }).compileComponents();
@@ -185,5 +187,40 @@ describe('UserListComponent', () => {
         data: expect.objectContaining({ username: 'multi_lecturer', temporaryPassword: 'TempPass123' }),
       }),
     );
+  });
+
+  it('explains an empty branch list and reminds a super admin they still have access', async () => {
+    authRole = 'SUPER_ADMIN';
+    userService.list.mockReturnValue(of({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }));
+    TestBed.inject(ActiveBranchService).selectBranch(2);
+    fixture = TestBed.createComponent(UserListComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    let text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('No users are assigned to IHM-CITY — IHM City yet.');
+    expect(text).toContain('Super admins can still work in every branch');
+
+    const component = fixture.componentInstance as unknown as { search: string; applyFilters(): void };
+    component.search = 'nobody';
+    component.applyFilters();
+    fixture.detectChanges();
+    text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('No manageable users match the current filters.');
+    expect(text).not.toContain('Super admins can still work');
+  });
+
+  it('does not show the super admin reminder to an administrator', async () => {
+    userService.list.mockReturnValue(of({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }));
+    TestBed.inject(ActiveBranchService).selectBranch(1);
+    fixture = TestBed.createComponent(UserListComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('No users are assigned to IHM-MAIN — IHM Hotel School yet.');
+    expect(text).not.toContain('Super admins can still work');
   });
 });

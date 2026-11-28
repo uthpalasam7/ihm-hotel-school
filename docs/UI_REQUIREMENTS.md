@@ -48,6 +48,8 @@ Branch behaviour:
 - Persist the selected branch and restore it only while the user is still authorized for that branch.
 - Refresh branch-specific data after the active branch changes.
 - Super administrators can switch between active branches.
+- The branch selector updates as soon as a branch is created, renamed, activated or deactivated, with no page reload.
+- When the Users list is empty with no other filters, name the selected branch and, for a super administrator, say they can still work in it (decision 29).
 
 ## 3. Login Page
 

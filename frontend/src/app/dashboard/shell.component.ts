@@ -1,6 +1,6 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
@@ -37,6 +37,7 @@ export class ShellComponent implements OnInit {
   private readonly branchService = inject(BranchService);
   private readonly router = inject(Router);
   private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly user = this.authService.currentUser;
   protected readonly activeBranch = this.activeBranchService.activeBranch;
@@ -72,6 +73,10 @@ export class ShellComponent implements OnInit {
 
   ngOnInit(): void {
     this.configureBranches();
+    // A new, renamed or (de)activated branch must reach the branch picker without a page reload.
+    this.branchService.changed$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.configureBranches());
   }
 
   protected branchLabel(): string {

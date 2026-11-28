@@ -76,4 +76,19 @@ describe('ActiveBranchService', () => {
     expect(service.activeBranch()?.code).toBe('IHM-CITY');
     expect(localStorage.getItem('ihm.activeBranchId')).toBe('2');
   });
+
+  it('keeps the selected branch but shows its new name after the branch list is reloaded', () => {
+    service.configure([
+      { id: 1, code: 'IHM-MAIN', name: 'IHM Hotel School' },
+      { id: 2, code: 'IHM-CITY', name: 'IHM City' },
+    ]);
+    service.selectBranch(2);
+
+    service.configure([
+      { id: 1, code: 'IHM-MAIN', name: 'IHM Hotel School' },
+      { id: 2, code: 'IHM-CITY', name: 'IHM City Campus' },
+    ]);
+
+    expect(service.activeBranch()).toEqual({ id: 2, code: 'IHM-CITY', name: 'IHM City Campus' });
+  });
 });

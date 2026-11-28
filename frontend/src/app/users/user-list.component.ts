@@ -76,6 +76,7 @@ export class UserListComponent implements OnInit {
   protected role = '';
   protected branchId = '';
   protected status = '';
+  private readonly appliedFilters = signal({ search: '', role: '', branchId: '' as number | string, status: '' });
 
   constructor() {
     effect(() => {
@@ -109,11 +110,15 @@ export class UserListComponent implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.userService.list({
+    const filters = {
       search: this.search.trim(),
       role: this.role,
       branchId: this.branchId,
       status: this.status,
+    };
+    this.appliedFilters.set(filters);
+    this.userService.list({
+      ...filters,
       page: this.pageIndex(),
       size: this.pageSize(),
     }).subscribe({
@@ -147,6 +152,24 @@ export class UserListComponent implements OnInit {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
     this.load();
+  }
+
+  /** Explains an empty list: with only the branch applied, say which branch has no assigned users. */
+  protected emptyMessage(): string {
+    const filters = this.appliedFilters();
+    if (filters.search || filters.role || filters.status) {
+      return 'No manageable users match the current filters.';
+    }
+    const branch = filters.branchId === ''
+      ? this.activeBranchService.activeBranch()
+      : this.branches().find((item) => item.id === Number(filters.branchId));
+    if (!branch) {
+      return 'No manageable users match the current filters.';
+    }
+    const message = `No users are assigned to ${branch.code} — ${branch.name} yet.`;
+    return this.authService.hasAnyRole(['SUPER_ADMIN'])
+      ? `${message} Super admins can still work in every branch without being assigned to it.`
+      : message;
   }
 
   protected currentBranchLabel(): string {

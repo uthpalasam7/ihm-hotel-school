@@ -196,4 +196,27 @@ describe('UserFormComponent', () => {
 
     expect(component.hasUnsavedChanges()).toBe(true);
   });
+
+  it('labels the branch field as a display-only home branch when the super admin role is selected', async () => {
+    userService.roles.mockReturnValue(of([
+      { id: 1, code: 'SUPER_ADMIN', name: 'Super Administrator' },
+      { id: 3, code: 'LECTURER', name: 'Lecturer' },
+    ]));
+    fixture = TestBed.createComponent(UserFormComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Branch access');
+    expect(fixture.nativeElement.textContent).not.toContain('Home branch');
+
+    (fixture.componentInstance as unknown as { toggleRole(code: string, checked: boolean): void })
+      .toggleRole('SUPER_ADMIN', true);
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Home branch');
+    expect(text).toContain('Super admins can access every branch');
+    expect(text).not.toContain('Branch access');
+  });
 });

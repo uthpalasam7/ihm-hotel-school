@@ -2,7 +2,8 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
+import { vi } from 'vitest';
 import { BranchService } from '../branches/branch.service';
 import { ActiveBranchService } from '../core/auth/active-branch.service';
 import { AuthService } from '../core/auth/auth.service';
@@ -40,7 +41,7 @@ describe('ShellComponent', () => {
         },
         {
           provide: BranchService,
-          useValue: { list: () => of({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 }) },
+          useValue: { changed$: EMPTY, list: () => of({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 }) },
         },
       ],
     }).compileComponents();
@@ -103,7 +104,7 @@ describe('ShellComponent', () => {
         },
         {
           provide: BranchService,
-          useValue: { list: () => of({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 }) },
+          useValue: { changed$: EMPTY, list: () => of({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 }) },
         },
       ],
     }).compileComponents();
@@ -158,7 +159,7 @@ describe('ShellComponent', () => {
         },
         {
           provide: BranchService,
-          useValue: { list: () => of({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 }) },
+          useValue: { changed$: EMPTY, list: () => of({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 }) },
         },
       ],
     }).compileComponents();
@@ -200,7 +201,7 @@ describe('ShellComponent', () => {
         },
         {
           provide: BranchService,
-          useValue: { listAllActive: () => of([]) },
+          useValue: { changed$: EMPTY, listAllActive: () => of([]) },
         },
         {
           provide: BreakpointObserver,
@@ -216,5 +217,52 @@ describe('ShellComponent', () => {
 
     expect(fixture.nativeElement.querySelector('button[aria-label="Open navigation"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('mat-sidenav').classList).toContain('mat-drawer-over');
+  });
+
+  it('reloads the super-admin branch picker when a branch is added, without a page reload', async () => {
+    const superAdmin: CurrentUser = {
+      id: 14,
+      username: 'super',
+      fullName: 'Super Admin',
+      status: 'ACTIVE',
+      passwordChangeRequired: false,
+      roles: ['SUPER_ADMIN'],
+      branches: [{ id: 1, code: 'IHM-MAIN', name: 'IHM Hotel School' }],
+    };
+    const changed = new Subject<void>();
+    const activeBranches = [{ id: 1, code: 'IHM-MAIN', name: 'IHM Hotel School' }];
+    const listAllActive = vi.fn(() => of([...activeBranches]));
+
+    await TestBed.configureTestingModule({
+      imports: [ShellComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: signal(superAdmin).asReadonly(),
+            hasAnyRole: (roles: string[]) => superAdmin.roles.some((role) => roles.includes(role)),
+            logout: () => undefined,
+          },
+        },
+        { provide: BranchService, useValue: { changed$: changed.asObservable(), listAllActive } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ShellComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const activeBranch = TestBed.inject(ActiveBranchService);
+    expect(activeBranch.canSwitch()).toBe(false);
+
+    activeBranches.push({ id: 2, code: 'IHM-PRAC', name: 'Practice Branch' });
+    changed.next();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(listAllActive).toHaveBeenCalledTimes(2);
+    expect(activeBranch.canSwitch()).toBe(true);
+    expect(activeBranch.branches().map((branch) => branch.code)).toEqual(['IHM-MAIN', 'IHM-PRAC']);
+    expect(activeBranch.activeBranch()?.code).toBe('IHM-MAIN');
   });
 });

@@ -48,6 +48,14 @@
     counted. Unmarked sessions on historical submitted sheets are shown separately
     and not counted as Absent. The session status is not changed to Completed by
     submission. This can be changed by the project owner.
+29. Walkthrough feedback (28 November 2026): a `SUPER_ADMIN` account's assigned
+    branches do not grant or limit access, because super administrators can work
+    in every branch (AGENTS.md §6). The assignment is kept, still requires at least
+    one branch, and is shown on the user form as a display-only "Home branch". It
+    decides which branch's Users list shows the account and labels audit entries
+    for changes to that account. The Users list still shows only users assigned to
+    the selected branch, and its empty state names that branch and reminds a super
+    administrator that they keep access to it.
 
 ## Technical Decisions
 

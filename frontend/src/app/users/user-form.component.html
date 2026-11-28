@@ -112,8 +112,13 @@
           <section class="selection-section" aria-labelledby="branches-title">
             <div class="selection-heading">
               <div>
-                <h2 id="branches-title">Branch access</h2>
-                <p>The user can work only with records from assigned branches.</p>
+                @if (hasRole('SUPER_ADMIN')) {
+                  <h2 id="branches-title">Home branch</h2>
+                  <p>For display only. Super admins can access every branch, whether or not it is ticked here.</p>
+                } @else {
+                  <h2 id="branches-title">Branch access</h2>
+                  <p>The user can work only with records from assigned branches.</p>
+                }
               </div>
               <span>{{ form.controls.branchIds.value.length }} selected</span>
             </div>

@@ -22,7 +22,11 @@ export class ActiveBranchService {
     this.branchesSignal.set(sortedBranches);
 
     const current = this.activeBranchSignal();
-    if (current && sortedBranches.some((branch) => branch.id === current.id)) {
+    const refreshedCurrent = current ? sortedBranches.find((branch) => branch.id === current.id) : undefined;
+    if (current && refreshedCurrent) {
+      if (refreshedCurrent.code !== current.code || refreshedCurrent.name !== current.name) {
+        this.activeBranchSignal.set(refreshedCurrent);
+      }
       return;
     }
 

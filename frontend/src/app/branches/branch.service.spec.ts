@@ -74,4 +74,21 @@ describe('BranchService', () => {
 
     expect(result.map((branch) => branch.code)).toEqual(['IHM-MAIN', 'IHM-WEST']);
   });
+
+  it('announces created, edited and status-changed branches so the branch picker can reload', () => {
+    let changes = 0;
+    service.changed$.subscribe(() => changes++);
+    const request = { code: 'IHM-PRAC', name: 'Practice Branch' } as never;
+
+    service.create(request).subscribe();
+    http.expectOne({ method: 'POST', url: '/api/v1/branches' }).flush(mainBranch);
+    service.update(1, request).subscribe();
+    http.expectOne({ method: 'PUT', url: '/api/v1/branches/1' }).flush(mainBranch);
+    service.changeStatus(1, 'INACTIVE', 'Closed').subscribe();
+    http.expectOne({ method: 'PATCH', url: '/api/v1/branches/1/status' }).flush(mainBranch);
+    service.list().subscribe();
+    http.expectOne((candidate) => candidate.method === 'GET').flush({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
+
+    expect(changes).toBe(3);
+  });
 });
