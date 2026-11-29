@@ -183,7 +183,9 @@ Implemented:
 
 - Responsive Angular Material application shell with IHM branding
 - IHM Material 3 theme and shared page feedback patterns
-- Dashboard branch context and role-authorized shortcuts without fake metrics
+- Daily dashboard: today's classes as a timeline with attendance state, earlier
+  classes waiting for attendance and (administrators) new enrollments, above the
+  role-authorized shortcuts (decision 33)
 - Spring Boot backend scaffold
 - Public backend health endpoint under `/api/v1/health`
 - Actuator health endpoint

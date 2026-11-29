@@ -1,8 +1,18 @@
-import { Component, computed, inject } from '@angular/core';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked, WritableSignal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
+import { catchError, map, Observable, of, Subscription } from 'rxjs';
+import { IncompleteSession } from '../attendance/attendance.models';
+import { AttendanceService } from '../attendance/attendance.service';
 import { ActiveBranchService } from '../core/auth/active-branch.service';
 import { AuthService } from '../core/auth/auth.service';
+import { Enrollment } from '../enrollments/enrollment.models';
+import { EnrollmentService } from '../enrollments/enrollment.service';
+import { ClassSession } from '../sessions/session.models';
+import { SessionService } from '../sessions/session.service';
+import { toIsoDate } from '../shared/date-value';
 import { PageHeaderComponent } from '../shared/page-header.component';
 import { PageStateComponent } from '../shared/page-state.component';
 
@@ -15,19 +25,130 @@ interface QuickAction {
   roles: string[];
 }
 
+/** One dashboard panel: loading, its rows and total, or an error message. */
+interface Panel<T> {
+  loading: boolean;
+  error: string | null;
+  rows: T[];
+  total: number;
+}
+
+/** Where a class from today stands, as shown on the dashboard timeline. */
+export type TodayState = 'submitted' | 'now' | 'take' | 'later' | 'cancelled';
+
+const ADMINS = ['SUPER_ADMIN', 'ADMIN'];
+const PANEL_LIMIT = 5;
+
 @Component({
   selector: 'app-dashboard-home',
-  imports: [MatCardModule, PageHeaderComponent, PageStateComponent, RouterLink],
+  imports: [DatePipe, MatCardModule, NgTemplateOutlet, PageHeaderComponent, PageStateComponent, RouterLink],
   templateUrl: './dashboard-home.component.html',
   styleUrl: './dashboard-home.component.scss',
 })
 export class DashboardHomeComponent {
   private readonly authService = inject(AuthService);
+  private readonly sessionService = inject(SessionService);
+  private readonly attendanceService = inject(AttendanceService);
+  private readonly enrollmentService = inject(EnrollmentService);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly activeBranchService = inject(ActiveBranchService);
 
   protected readonly activeBranch = this.activeBranchService.activeBranch;
   protected readonly user = this.authService.currentUser;
   protected readonly quickActions = computed(() => this.actions.filter((action) => this.authService.hasAnyRole(action.roles)));
+  protected readonly isAdmin = computed(() => this.authService.hasAnyRole(ADMINS));
+
+  /** Captured once per load so the greeting, "now" marker and queries agree. */
+  protected readonly now = signal(new Date());
+  protected readonly greeting = computed(() => {
+    const hour = this.now().getHours();
+    const part = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    const firstName = this.user()?.fullName?.trim().split(/\s+/)[0];
+    return firstName ? `${part}, ${firstName}` : part;
+  });
+
+  protected readonly today = signal<Panel<ClassSession>>(emptyPanel());
+  protected readonly waiting = signal<Panel<IncompleteSession>>(emptyPanel());
+  protected readonly enrollments = signal<Panel<Enrollment>>(emptyPanel());
+
+  private loads = new Subscription();
+
+  constructor() {
+    // Reload whenever the active branch changes; the interceptor scopes each request to it.
+    effect(() => {
+      const branchId = this.activeBranch()?.id;
+      untracked(() => (branchId ? this.load() : this.loads.unsubscribe()));
+    });
+    this.destroyRef.onDestroy(() => this.loads.unsubscribe());
+  }
+
+  protected load(): void {
+    this.loads.unsubscribe();
+    this.loads = new Subscription();
+    const now = new Date();
+    this.now.set(now);
+    const today = toIsoDate(now);
+    const yesterday = toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+
+    this.fill(this.today, this.sessionService.list({ dateFrom: today, dateTo: today, size: 50 }).pipe(
+      map((page) => ({ rows: [...page.content].sort(byStartTime), total: page.totalElements })),
+    ), 'Today’s classes could not be loaded.');
+
+    // Today's classes are already on the timeline, so this panel lists earlier days only.
+    this.fill(this.waiting, this.attendanceService.incompleteSessions({ dateTo: yesterday, page: 0, size: PANEL_LIMIT }).pipe(
+      map((page) => ({ rows: page.content, total: page.totalElements })),
+    ), 'Classes waiting for attendance could not be loaded.');
+
+    if (this.isAdmin()) {
+      this.fill(this.enrollments, this.enrollmentService.list({ page: 0, size: PANEL_LIMIT }).pipe(
+        map((page) => ({ rows: page.content, total: page.totalElements })),
+      ), 'Recent enrollments could not be loaded.');
+    }
+  }
+
+  protected todayState(session: ClassSession): TodayState {
+    if (session.status === 'CANCELLED' || session.status === 'RESCHEDULED') return 'cancelled';
+    if (session.attendanceSubmittedAt) return 'submitted';
+    const clock = timeOf(this.now());
+    if (clock < session.startTime.slice(0, 5)) return 'later';
+    if (clock < session.endTime.slice(0, 5)) return 'now';
+    return 'take';
+  }
+
+  protected stateLabel(state: TodayState, session: ClassSession): string {
+    switch (state) {
+      case 'submitted': return '✓ Submitted';
+      case 'now': return 'In class now';
+      case 'take': return 'Take attendance';
+      case 'later': return 'Later today';
+      case 'cancelled': return session.status === 'RESCHEDULED' ? 'Rescheduled' : 'Cancelled';
+    }
+  }
+
+  protected time(value: string): string {
+    return value.slice(0, 5);
+  }
+
+  /** Lecturer (for administrators), room and topic, as one short line. */
+  protected detail(session: ClassSession): string {
+    const lecturer = this.isAdmin() ? session.lecturerName ?? 'No lecturer assigned' : null;
+    return [lecturer, session.classroom, session.topic].filter(Boolean).join(', ');
+  }
+
+  /** "12 of 20 marked" with the remaining count, for a class waiting for attendance. */
+  protected progress(row: IncompleteSession): string {
+    return row.eligibleCount ? `${row.markedCount} of ${row.eligibleCount} marked` : 'No students to mark';
+  }
+
+  private fill<T>(target: WritableSignal<Panel<T>>, source: Observable<{ rows: T[]; total: number }>,
+    errorMessage: string): void {
+    target.set(emptyPanel());
+    this.loads.add(source.pipe(
+      map((result) => ({ loading: false, error: null, ...result })),
+      catchError(() => of({ loading: false, error: errorMessage, rows: [] as T[], total: 0 })),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((panel) => target.set(panel)));
+  }
 
   private readonly actions: QuickAction[] = [
     {
@@ -79,4 +200,16 @@ export class DashboardHomeComponent {
       roles: ['SUPER_ADMIN', 'ADMIN'],
     },
   ];
+}
+
+function emptyPanel<T>(): Panel<T> {
+  return { loading: true, error: null, rows: [], total: 0 };
+}
+
+function byStartTime(a: ClassSession, b: ClassSession): number {
+  return a.startTime.localeCompare(b.startTime) || a.id - b.id;
+}
+
+function timeOf(date: Date): string {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }

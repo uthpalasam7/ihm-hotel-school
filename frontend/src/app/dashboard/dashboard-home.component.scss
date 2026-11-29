@@ -7,27 +7,6 @@
   gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.welcome-card {
-  background: linear-gradient(120deg, var(--ihm-surface-warm) 0%, var(--ihm-surface) 58%);
-  border: 1px solid var(--ihm-border-warm);
-  border-left: 0.25rem solid var(--ihm-primary);
-  box-shadow: var(--ihm-shadow-sm);
-  overflow: hidden;
-}
-
-.welcome-card mat-card-content {
-  align-items: center;
-  display: flex;
-  min-height: 9rem;
-  padding: clamp(1.5rem, 4vw, 2.5rem);
-}
-
-.welcome-copy {
-  display: grid;
-  gap: var(--ihm-space-2);
-  max-width: 48rem;
-}
-
 .eyebrow {
   color: var(--ihm-secondary);
   font-size: 0.72rem;
@@ -43,22 +22,6 @@ p {
   margin: 0;
 }
 
-h1 {
-  color: var(--ihm-charcoal);
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.05;
-}
-
-.welcome-message {
-  color: var(--ihm-text-muted);
-  font-size: clamp(1rem, 1.5vw, 1.12rem);
-  line-height: 1.55;
-}
-
-.welcome-message strong {
-  color: var(--ihm-text);
-  font-weight: 700;
-}
 
 .section-heading {
   margin-bottom: var(--ihm-space-4);
@@ -172,16 +135,383 @@ h1 {
 }
 
 @media (max-width: 640px) {
-  .welcome-card mat-card-content {
-    min-height: 0;
-    padding: var(--ihm-space-5);
-  }
-
   .quick-action-grid {
     grid-template-columns: 1fr;
   }
 
   .quick-action-card mat-card-content {
     min-height: 0;
+  }
+}
+
+// Daily view (decision 33): a greeting, today's classes as a timeline,
+// and two short lists for what needs attention.
+.day-header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.day-header h1 {
+  color: var(--ihm-charcoal);
+  font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+  line-height: 1.1;
+}
+
+.day-header p {
+  color: var(--ihm-text-muted);
+  font-size: 1rem;
+}
+
+.day-grid {
+  align-items: start;
+  display: grid;
+  gap: var(--ihm-space-5);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+
+.side-panels {
+  display: grid;
+  gap: var(--ihm-space-5);
+}
+
+.panel {
+  background: var(--ihm-surface);
+  border: 1px solid var(--ihm-border);
+  border-radius: var(--ihm-radius-lg);
+  box-shadow: var(--ihm-shadow-sm);
+  display: grid;
+  gap: var(--ihm-space-3);
+  padding: var(--ihm-space-5);
+}
+
+.today-panel {
+  border-top: 0.2rem solid var(--ihm-primary);
+}
+
+.panel-heading {
+  align-items: center;
+  display: flex;
+  gap: var(--ihm-space-2);
+}
+
+.panel-heading h2 {
+  color: var(--ihm-charcoal);
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.count {
+  background: var(--ihm-neutral-bg);
+  border-radius: 999px;
+  color: var(--ihm-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.3rem 0.55rem;
+}
+
+.count.is-alert {
+  background: var(--ihm-amber-bg);
+  color: var(--ihm-amber-text);
+}
+
+.panel-intro,
+.panel-note {
+  color: var(--ihm-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.panel-note.is-error {
+  color: var(--ihm-error);
+}
+
+.text-button {
+  background: none;
+  border: 0;
+  color: var(--ihm-primary-strong);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0 0.25rem;
+  text-decoration: underline;
+}
+
+.panel-empty {
+  display: grid;
+  gap: var(--ihm-space-2);
+  padding: var(--ihm-space-2) 0;
+}
+
+.panel-empty p {
+  color: var(--ihm-text-muted);
+}
+
+.panel-empty a,
+.panel-more {
+  color: var(--ihm-primary-strong);
+  font-size: 0.88rem;
+  font-weight: 700;
+  justify-self: start;
+}
+
+.panel-done {
+  background: var(--ihm-success-bg);
+  border-radius: var(--ihm-radius-sm);
+  color: var(--ihm-success);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+  padding: var(--ihm-space-3);
+}
+
+// Timeline: start times down the left, joined by a gold rail.
+.timeline {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline-item {
+  position: relative;
+}
+
+.timeline-item::before {
+  background: var(--ihm-border-warm);
+  bottom: 0;
+  content: '';
+  left: 4.35rem;
+  position: absolute;
+  top: 0;
+  width: 0.125rem;
+}
+
+.timeline-item:first-child::before {
+  top: 1.35rem;
+}
+
+.timeline-item:last-child::before {
+  bottom: calc(100% - 1.35rem);
+}
+
+.timeline-item:only-child::before {
+  display: none;
+}
+
+.timeline-row {
+  align-items: start;
+  border-radius: var(--ihm-radius-sm);
+  color: inherit;
+  column-gap: var(--ihm-space-4);
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  padding: var(--ihm-space-3) var(--ihm-space-2);
+  position: relative;
+  text-decoration: none;
+}
+
+// The dot on the rail for each class.
+.timeline-row::before {
+  background: var(--ihm-surface);
+  border: 0.15rem solid var(--ihm-primary);
+  border-radius: 50%;
+  content: '';
+  height: 0.55rem;
+  left: 4.12rem;
+  position: absolute;
+  top: 1.12rem;
+  width: 0.55rem;
+}
+
+a.timeline-row:hover {
+  background: var(--ihm-surface-warm);
+}
+
+a.timeline-row:focus-visible {
+  outline: 0.1875rem solid var(--ihm-focus);
+  outline-offset: 0;
+}
+
+.slot {
+  display: grid;
+  line-height: 1.25;
+}
+
+.slot strong {
+  color: var(--ihm-charcoal);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot small,
+.class-copy small {
+  color: var(--ihm-text-muted);
+  font-size: 0.8rem;
+}
+
+.class-copy {
+  display: grid;
+  gap: 0.1rem;
+  line-height: 1.3;
+  min-width: 0;
+  padding-left: var(--ihm-space-3);
+}
+
+.class-copy strong {
+  color: var(--ihm-charcoal);
+}
+
+.class-copy .course {
+  color: var(--ihm-text);
+  font-size: 0.9rem;
+}
+
+.state {
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 0.1rem;
+  padding: 0.2rem 0.6rem;
+  white-space: nowrap;
+}
+
+.state-submitted {
+  background: var(--ihm-success-bg);
+  color: var(--ihm-success);
+}
+
+.state-take {
+  background: var(--ihm-amber-bg);
+  color: var(--ihm-amber-text);
+}
+
+.state-now {
+  background: var(--ihm-primary-strong);
+  color: light-dark(#fff, #151412);
+}
+
+.state-later,
+.state-cancelled {
+  background: var(--ihm-surface-sunken);
+  color: var(--ihm-text-muted);
+}
+
+.is-submitted .timeline-row::before {
+  background: var(--ihm-success);
+  border-color: var(--ihm-success);
+}
+
+.is-now .timeline-row {
+  background: var(--ihm-primary-soft);
+}
+
+.is-now .timeline-row::before {
+  background: var(--ihm-primary);
+  box-shadow: 0 0 0 0.25rem var(--ihm-primary-soft);
+}
+
+.is-cancelled .timeline-row {
+  opacity: 0.65;
+}
+
+.is-cancelled .timeline-row::before {
+  border-color: var(--ihm-border);
+}
+
+.is-cancelled .class-copy strong {
+  text-decoration: line-through;
+}
+
+// Short lists in the side panels.
+.compact-list {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.compact-list li + li {
+  border-top: 1px solid var(--ihm-border);
+}
+
+.compact-list a {
+  align-items: baseline;
+  color: inherit;
+  display: grid;
+  gap: var(--ihm-space-3);
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  padding: var(--ihm-space-3) var(--ihm-space-1);
+  text-decoration: none;
+}
+
+.compact-list a:hover {
+  background: var(--ihm-surface-warm);
+}
+
+.item-date {
+  color: var(--ihm-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.item-main {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.item-main strong {
+  color: var(--ihm-charcoal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-main small {
+  color: var(--ihm-text-muted);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 960px) {
+  .day-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: var(--ihm-space-4);
+  }
+
+  // On phones the status moves under the class name.
+  .timeline-row {
+    column-gap: var(--ihm-space-3);
+    grid-template-areas:
+      'slot copy'
+      'slot state';
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    row-gap: var(--ihm-space-2);
+  }
+
+  .slot { grid-area: slot; }
+  .class-copy { grid-area: copy; }
+
+  .state {
+    grid-area: state;
+    justify-self: start;
+    margin-left: var(--ihm-space-3);
+  }
+
+  .timeline-item::before { left: 3.95rem; }
+  .timeline-row::before { left: 3.72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-action-card,
+  .action-cta span {
+    transition: none;
   }
 }

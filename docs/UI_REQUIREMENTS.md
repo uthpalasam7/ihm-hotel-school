@@ -743,3 +743,24 @@ status bar and the light page colour while loading. Icons are in
 keeps the whole logo. There is no offline mode: the app still needs internet.
 The Help guide "Add the app to your phone" gives the Android (Chrome) and
 iPhone (Safari) steps.
+
+## 21. Daily dashboard
+
+The dashboard (decision 33) is the first page after sign-in. It shows:
+
+- A greeting with the user's first name, today's date and the active branch.
+- **Today's classes**: a timeline in start-time order. Each class shows its
+  batch, course, room and (for administrators) lecturer, plus one state:
+  Submitted, In class now, Take attendance, Later today, or Cancelled /
+  Rescheduled. Every class except cancelled ones opens its attendance sheet.
+- **Waiting for attendance**: earlier classes whose attendance was not
+  submitted, oldest first, five at a time with the total and a link to the
+  Attendance page.
+- **New enrollments** (administrators only): the five most recently added, each
+  opening the enrollment.
+- The role-based workspace shortcuts below.
+
+Each panel loads on its own, with its own loading text, empty message and error
+with "Try again". The page reloads when the active branch changes. Count cards
+and finance figures from §5 and §6 come in Phase 11.
+

@@ -96,6 +96,18 @@
     `application/manifest+json` over HTTPS; phones only offer to install a site
     served over HTTPS.
 
+33. Daily dashboard (29 November 2026): the dashboard opens with a greeting and
+    today's date, then "Today's classes" as a timeline (each class shows Submitted,
+    In class now, Take attendance, Later today, or Cancelled/Rescheduled and links
+    to its attendance sheet), "Waiting for attendance" (earlier classes not yet
+    submitted, oldest first, five shown with the total), and, for administrators
+    only, "New enrollments" (the five most recently added). The workspace
+    shortcuts stay below. It reuses existing scoped endpoints (sessions list,
+    incomplete-sessions report, enrollments list), so lecturers see only their
+    assigned classes and no financial data. This is an early slice of Phase 11:
+    the count cards, finance figures and database aggregations in Phase 11 are
+    still to come.
+
 ## Technical Decisions
 
 1. Angular frontend.

@@ -11,23 +11,129 @@
       emptyMessage="Select an authorized branch before opening branch-scoped areas."
     />
   } @else {
-    <mat-card appearance="outlined" class="welcome-card">
-      <mat-card-content>
-        <div class="welcome-copy">
-          <p class="eyebrow">Dashboard</p>
-          <h1>Welcome back</h1>
-          <p class="welcome-message">
-            <strong>{{ user()?.fullName }}</strong>, choose a workspace below to continue managing school operations.
-          </p>
+    <header class="day-header">
+      <h1>{{ greeting() }}</h1>
+      <p>{{ now() | date: 'EEEE, d MMMM y' }} at {{ activeBranch()?.name }}</p>
+    </header>
+
+    <div class="day-grid">
+      <section class="panel today-panel" aria-labelledby="today-heading">
+        <div class="panel-heading">
+          <h2 id="today-heading">Today’s classes</h2>
+          @if (!today().loading && !today().error) {
+            <span class="count" [attr.aria-label]="today().total + ' classes today'">{{ today().total }}</span>
+          }
         </div>
-      </mat-card-content>
-    </mat-card>
+
+        @if (today().loading) {
+          <p class="panel-note" role="status">Loading today’s classes…</p>
+        } @else if (today().error) {
+          <p class="panel-note is-error" role="alert">{{ today().error }}
+            <button type="button" class="text-button" (click)="load()">Try again</button></p>
+        } @else if (!today().rows.length) {
+          <div class="panel-empty">
+            <p><strong>No classes today.</strong></p>
+            <a routerLink="/sessions">Open the class timetable</a>
+          </div>
+        } @else {
+          <ol class="timeline">
+            @for (session of today().rows; track session.id) {
+              @let state = todayState(session);
+              <li class="timeline-item" [class]="'is-' + state">
+                @if (state === 'cancelled') {
+                  <div class="timeline-row">
+                    <ng-container *ngTemplateOutlet="classRow; context: { $implicit: session, state }" />
+                  </div>
+                } @else {
+                  <a class="timeline-row" [routerLink]="['/sessions', session.id, 'attendance']"
+                    [attr.aria-label]="session.batchNumber + ', ' + time(session.startTime) + ' to ' + time(session.endTime) + ', ' + stateLabel(state, session) + ', open attendance sheet'">
+                    <ng-container *ngTemplateOutlet="classRow; context: { $implicit: session, state }" />
+                  </a>
+                }
+              </li>
+            }
+          </ol>
+        }
+      </section>
+
+      <div class="side-panels">
+        <section class="panel" aria-labelledby="waiting-heading">
+          <div class="panel-heading">
+            <h2 id="waiting-heading">Waiting for attendance</h2>
+            @if (!waiting().loading && !waiting().error && waiting().total) {
+              <span class="count is-alert" [attr.aria-label]="waiting().total + ' classes waiting'">{{ waiting().total }}</span>
+            }
+          </div>
+          <p class="panel-intro">Earlier classes whose attendance was not submitted, oldest first.</p>
+
+          @if (waiting().loading) {
+            <p class="panel-note" role="status">Checking earlier classes…</p>
+          } @else if (waiting().error) {
+            <p class="panel-note is-error" role="alert">{{ waiting().error }}
+              <button type="button" class="text-button" (click)="load()">Try again</button></p>
+          } @else if (!waiting().rows.length) {
+            <p class="panel-done"><span aria-hidden="true">✓</span> All caught up. Every earlier class has been submitted.</p>
+          } @else {
+            <ul class="compact-list">
+              @for (row of waiting().rows; track row.sessionId) {
+                <li>
+                  <a [routerLink]="['/sessions', row.sessionId, 'attendance']">
+                    <span class="item-date">{{ row.sessionDate | date: 'd MMM' }}</span>
+                    <span class="item-main">
+                      <strong>{{ row.batchNumber }}</strong>
+                      <small>{{ isAdmin() ? (row.lecturerName ?? 'No lecturer assigned') + ', ' : '' }}{{ progress(row) }}</small>
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+            @if (waiting().total > waiting().rows.length) {
+              <a class="panel-more" routerLink="/attendance">See all {{ waiting().total }} in Attendance</a>
+            }
+          }
+        </section>
+
+        @if (isAdmin()) {
+          <section class="panel" aria-labelledby="enrollments-heading">
+            <div class="panel-heading">
+              <h2 id="enrollments-heading">New enrollments</h2>
+            </div>
+
+            @if (enrollments().loading) {
+              <p class="panel-note" role="status">Loading enrollments…</p>
+            } @else if (enrollments().error) {
+              <p class="panel-note is-error" role="alert">{{ enrollments().error }}
+                <button type="button" class="text-button" (click)="load()">Try again</button></p>
+            } @else if (!enrollments().rows.length) {
+              <div class="panel-empty">
+                <p>No enrollments yet in this branch.</p>
+                <a routerLink="/enrollments/new">Enroll a student</a>
+              </div>
+            } @else {
+              <ul class="compact-list">
+                @for (row of enrollments().rows; track row.id) {
+                  <li>
+                    <a [routerLink]="['/enrollments', row.id]">
+                      <span class="item-date">{{ row.createdAt | date: 'd MMM' }}</span>
+                      <span class="item-main">
+                        <strong>{{ row.studentName }}</strong>
+                        <small>{{ row.batchNumber }}, {{ row.registrationNumber }}</small>
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+              <a class="panel-more" routerLink="/enrollments">See all enrollments</a>
+            }
+          </section>
+        }
+      </div>
+    </div>
 
     @if (quickActions().length) {
       <section class="workspace-section" aria-labelledby="quick-actions-heading">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Your workspace</p>
             <h2 id="quick-actions-heading">Continue your work</h2>
             <p>Open a management area to view or update its records.</p>
           </div>
@@ -56,10 +162,24 @@
       </section>
     } @else {
       <section class="workspace-note" aria-labelledby="workspace-note-heading">
-        <p class="eyebrow">Your workspace</p>
         <h2 id="workspace-note-heading">No workspace tools available</h2>
         <p>Ask an administrator to check your role and branch access.</p>
       </section>
     }
   }
 </section>
+
+<ng-template #classRow let-session let-state="state">
+  <span class="slot">
+    <strong>{{ time(session.startTime) }}</strong>
+    <small>{{ time(session.endTime) }}</small>
+  </span>
+  <span class="class-copy">
+    <strong>{{ session.batchNumber }}</strong>
+    <span class="course">{{ session.courseName }}</span>
+    @if (detail(session)) {
+      <small>{{ detail(session) }}</small>
+    }
+  </span>
+  <span class="state" [class]="'state state-' + state">{{ stateLabel(state, session) }}</span>
+</ng-template>
