@@ -95,7 +95,7 @@ export class SessionListComponent implements OnInit {
   readonly page = signal(0);
   readonly size = signal(20);
   readonly total = signal(0);
-  readonly columns = ['date', 'batch', 'time', 'lecturer', 'status', 'actions'];
+  readonly columns = ['date', 'batch', 'time', 'lecturer', 'status', 'attendance', 'actions'];
   readonly weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   readonly batchSearch = new FormControl<string | Batch>('', { nonNullable: true });
   /** Emits when the batch field is opened, to list batches before anything is typed. */
@@ -231,6 +231,16 @@ export class SessionListComponent implements OnInit {
   sessionsOn(date: Date): ClassSession[] { const day = toIsoDate(date); return this.rows().filter(row => row.sessionDate === day); }
   isCurrentMonth(date: Date): boolean { return date.getMonth() === this.month().getMonth(); }
   isToday(date: Date): boolean { return toIsoDate(date) === toIsoDate(new Date()); }
+  /**
+   * Whether a class's attendance is done. Submitting the sheet is what completes a class
+   * (decision 28), so this reads the submission time rather than the session status.
+   * Future, cancelled and rescheduled classes have no attendance state.
+   */
+  attendanceState(session: ClassSession): 'submitted' | 'pending' | null {
+    if (session.status === 'CANCELLED' || session.status === 'RESCHEDULED') return null;
+    if (session.attendanceSubmittedAt) return 'submitted';
+    return session.sessionDate <= toIsoDate(new Date()) ? 'pending' : null;
+  }
 
   load(): void {
     this.readRequest?.unsubscribe(); this.loading.set(true); this.error.set(null); this.tooMany.set(false);

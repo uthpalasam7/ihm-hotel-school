@@ -438,6 +438,15 @@ page; weekly-pattern editing and generation stay administrator-only. If an
 assignment is revoked while the page is open, clear inaccessible details and
 show the access error.
 
+Each held class shows its attendance state on the calendar, in the list
+(Attendance column, mobile cards) and in the session details: "✓ Attendance
+submitted" (green) once its sheet is submitted, or "Attendance pending" (amber)
+for a class dated today or earlier that is not yet submitted. The calendar uses
+the short labels "✓ Submitted" and "Pending" with a matching coloured edge.
+Future, cancelled and rescheduled classes show no attendance state. The state is
+read from the sheet's submission time, not from the session status (decision 28).
+Filtering by attendance state is not implemented yet.
+
 ### Session Form
 
 Fields:

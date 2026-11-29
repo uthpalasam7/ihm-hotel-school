@@ -156,4 +156,33 @@ describe('SessionListComponent', () => {
     expect(content.scrollTo).toHaveBeenCalledWith({ top: 600 });
     delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
   });
+
+  it('shows whether attendance is submitted or still pending on the calendar, list and details', async () => {
+    // Today is 5 Oct 2026 (fake clock).
+    const submitted = { ...session, id: 1, sessionDate: '2026-10-01', attendanceSubmittedAt: '2026-10-01T12:00:00Z' };
+    const pending = { ...session, id: 2, sessionDate: '2026-10-05' };
+    const future = { ...session, id: 3, sessionDate: '2026-10-08' };
+    const cancelled = { ...session, id: 4, sessionDate: '2026-10-02', status: 'CANCELLED' as const };
+    api.list.mockReturnValue(of(page([submitted, pending, future, cancelled])));
+    await start();
+
+    expect(component.attendanceState(submitted)).toBe('submitted');
+    expect(component.attendanceState(pending)).toBe('pending');
+    expect(component.attendanceState(future)).toBeNull();
+    expect(component.attendanceState(cancelled)).toBeNull();
+    const calendarTags = [...fixture.nativeElement.querySelectorAll('.calendar-session .attendance-tag')]
+      .map((tag: Element) => tag.textContent?.trim());
+    expect(calendarTags).toEqual(['✓ Submitted', 'Pending']);
+    expect(fixture.nativeElement.querySelectorAll('.calendar-session.attendance-submitted').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('.calendar-session.attendance-pending')?.getAttribute('aria-label')).toContain('attendance pending');
+
+    component.setView('list'); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('th.mat-column-attendance')?.textContent).toContain('Attendance');
+    expect(fixture.nativeElement.querySelectorAll('td.mat-column-attendance .attendance-tag.submitted').length).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('td.mat-column-attendance .attendance-tag.pending').length).toBe(1);
+
+    api.get.mockReturnValue(of(submitted));
+    component.open(submitted); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.detail-card')?.textContent).toContain('✓ Attendance submitted');
+  });
 });

@@ -47,7 +47,10 @@
     submitted. Draft and unsubmitted held sessions are listed as incomplete and not
     counted. Unmarked sessions on historical submitted sheets are shown separately
     and not counted as Absent. The session status is not changed to Completed by
-    submission. This can be changed by the project owner.
+    submission. This can be changed by the project owner. Walkthrough feedback
+    (29 November 2026): to make completion visible, Class sessions shows each held
+    class's attendance state (submitted or pending), read from the submission time;
+    the session status is still not changed.
 29. Walkthrough feedback (28 November 2026): a `SUPER_ADMIN` account's assigned
     branches do not grant or limit access, because super administrators can work
     in every branch (AGENTS.md §6). The assignment is kept, still requires at least
