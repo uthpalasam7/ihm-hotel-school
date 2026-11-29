@@ -87,6 +87,15 @@
     classes awaiting attendance, recent enrollments) was also agreed and is an
     early slice of Phase 11.
 
+32. Installable app (29 November 2026): staff can add the system to their phone's
+    home screen as "IHM School", using the school logo as the icon. This uses a web
+    app manifest only, with no service worker or offline cache. A cached copy of the
+    app could keep running an old version after an update, and attendance must
+    always be saved to the server while online, so offline use is not offered. The
+    production server (P.3) must serve `manifest.webmanifest` as
+    `application/manifest+json` over HTTPS; phones only offer to install a site
+    served over HTTPS.
+
 ## Technical Decisions
 
 1. Angular frontend.

@@ -313,11 +313,29 @@ export const HELP_GUIDES: HelpGuide[] = [
       'Open the school system address your administrator gave you. Use Chrome or Safari on your phone.',
       'Sign in with the username and temporary password from your administrator.',
       'You will be asked to choose a new password. Choose one only you know.',
-      'Add the page to your phone’s home screen so you can open it quickly in class.',
+      'Add the app to your phone’s home screen so you can open it quickly in class. “Add the app to your phone” shows how.',
       'The first time you scan cards, your phone asks to use the camera. Choose “Allow”.',
     ],
     notes: [
       'You only see the batches and classes you are assigned to. If a class is missing, ask your administrator to check your assignment.',
+    ],
+  },
+  {
+    id: 'install-app',
+    group: 'Taking attendance',
+    title: 'Add the app to your phone',
+    summary: 'Put the school icon on your home screen and open the system like any other app.',
+    roles: ALL,
+    steps: [
+      'Open the school system address and sign in once.',
+      'On Android, use Chrome: tap the menu “⋮” at the top right, then “Add to home screen” and “Install”.',
+      'On iPhone, use Safari: tap the Share button at the bottom, then “Add to Home Screen” and “Add”.',
+      'Find the “IHM School” icon on your home screen and tap it to open the system.',
+    ],
+    notes: [
+      'It opens full screen, without the browser address bar. It still needs internet.',
+      'Updates arrive by themselves. You never need to reinstall.',
+      'To remove it, press and hold the icon and choose “Remove” or “Uninstall”.',
     ],
   },
   {

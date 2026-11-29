@@ -29,8 +29,8 @@ describe('HelpPageComponent', () => {
     const groups = [...element.querySelectorAll('.group-heading h2')].map((item) => item.textContent?.trim());
     expect(groups).toEqual(['Taking attendance', 'When something goes wrong', 'Checking attendance']);
     const titles = [...element.querySelectorAll('mat-panel-title')].map((item) => item.textContent?.trim());
-    expect(titles.slice(0, 6)).toEqual([
-      'Before your first class', 'Find your class', 'Mark attendance by scanning cards',
+    expect(titles.slice(0, 7)).toEqual([
+      'Before your first class', 'Add the app to your phone', 'Find your class', 'Mark attendance by scanning cards',
       'Mark attendance by hand', 'Submit attendance', 'Fix a mistake',
     ]);
     expect(element.textContent).toContain('Still stuck?');

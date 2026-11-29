@@ -267,6 +267,8 @@ Implemented:
 - Card scanning gives a beep and vibration: a rising chirp when saved, a soft note
   when already marked, a low buzz for a problem; staff can turn sound off in the
   scanner
+- Installable on phones: staff can add "IHM School" with the school logo to
+  their home screen (decision 32); a Help guide shows how
 
 Not implemented yet:
 

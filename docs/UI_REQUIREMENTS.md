@@ -734,3 +734,12 @@ in the scanner turns the tones off on that device; vibration continues. Audio is
 unlocked by the tap that starts scanning, because phones block sound until the
 user taps.
 
+## 20. Installable app
+
+Staff can add the system to a phone or computer home screen (decision 32). It
+opens full screen as "IHM School" with the school logo as its icon, a charcoal
+status bar and the light page colour while loading. Icons are in
+`public/icons/`, including padded "maskable" versions so Android's round crop
+keeps the whole logo. There is no offline mode: the app still needs internet.
+The Help guide "Add the app to your phone" gives the Android (Chrome) and
+iPhone (Safari) steps.

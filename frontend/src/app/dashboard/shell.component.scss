@@ -272,12 +272,8 @@ nav a.is-active {
   }
 
   .branch-control {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
-  }
-
-  .topbar-spacer {
-    display: none;
   }
 
   .theme-toggle {
@@ -286,13 +282,40 @@ nav a.is-active {
     width: 2.25rem;
   }
 
+  // Compact one-line pill on phones: just the branch code, as tall as the round buttons.
+  // The full name stays in the switch menu and in the button's accessible label.
   .branch-context {
+    border-radius: 999px;
+    gap: 0.4rem;
     max-width: 100%;
+    min-height: 2.25rem;
+    padding: 0.2rem 0.65rem 0.2rem 0.55rem;
   }
 
-  .branch-value {
-    display: grid;
-    gap: 0.05rem;
+  .branch-context-mark {
+    border-width: 0.16rem;
+    height: 0.4rem;
+    width: 0.4rem;
+  }
+
+  .branch-label {
+    display: none;
+  }
+
+  .branch-value:has(small) strong {
+    display: none;
+  }
+
+  .branch-value small {
+    color: var(--ihm-text);
+    font-size: 0.8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .branch-context.is-loading strong {
+    font-size: 0.8rem;
   }
 }
 
