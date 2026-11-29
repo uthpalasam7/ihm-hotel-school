@@ -311,4 +311,38 @@ describe('ShellComponent', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0 });
     scrollTo.mockRestore();
   });
+
+  it('orders administrator navigation as set up, students in, then classes', async () => {
+    const admin: CurrentUser = {
+      id: 16,
+      username: 'admin',
+      fullName: 'Admin User',
+      status: 'ACTIVE',
+      passwordChangeRequired: false,
+      roles: ['SUPER_ADMIN'],
+      branches: [{ id: 1, code: 'IHM-MAIN', name: 'IHM Hotel School' }],
+    };
+    await TestBed.configureTestingModule({
+      imports: [ShellComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: signal(admin).asReadonly(),
+            hasAnyRole: (roles: string[]) => admin.roles.some((role) => roles.includes(role)),
+            logout: () => undefined,
+          },
+        },
+        { provide: BranchService, useValue: { changed$: EMPTY, listAllActive: () => of([]) } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ShellComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const labels = [...fixture.nativeElement.querySelectorAll('.sidebar nav a')].map((link: Element) => link.textContent?.trim());
+    expect(labels).toEqual(['Dashboard', 'Branches', 'Users', 'Courses', 'Batches', 'Students', 'Enrollments', 'Class sessions', 'Attendance']);
+  });
 });

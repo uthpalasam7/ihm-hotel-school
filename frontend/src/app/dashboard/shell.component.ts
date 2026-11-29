@@ -57,16 +57,17 @@ export class ShellComponent implements OnInit {
     return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   });
 
+  // Order follows UI_REQUIREMENTS §4: set up, bring students in, then run classes.
   private readonly navigationItems: NavigationItem[] = [
     { label: 'Dashboard', path: '/', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
     { label: 'Branches', path: '/branches', roles: ['SUPER_ADMIN'] },
     { label: 'Users', path: '/users', roles: ['SUPER_ADMIN', 'ADMIN'] },
     { label: 'Courses', path: '/courses', roles: ['SUPER_ADMIN', 'ADMIN'] },
     { label: 'Batches', path: '/batches', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
-    { label: 'Class sessions', path: '/sessions', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
-    { label: 'Attendance', path: '/attendance', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
     { label: 'Students', path: '/students', roles: ['SUPER_ADMIN', 'ADMIN'] },
     { label: 'Enrollments', path: '/enrollments', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    { label: 'Class sessions', path: '/sessions', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
+    { label: 'Attendance', path: '/attendance', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
   ];
   protected visibleNavigation(): NavigationItem[] {
     return this.navigationItems.filter((item) => this.authService.hasAnyRole(item.roles));
