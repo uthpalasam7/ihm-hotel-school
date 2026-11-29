@@ -183,9 +183,10 @@ Implemented:
 
 - Responsive Angular Material application shell with IHM branding
 - IHM Material 3 theme and shared page feedback patterns
-- Daily dashboard: today's classes as a timeline with attendance state, earlier
-  classes waiting for attendance and (administrators) new enrollments, above the
-  role-authorized shortcuts (decision 33)
+- Daily dashboard: a week strip, today's classes as cards with attendance
+  state, the next classes coming up, earlier classes waiting for attendance and
+  (administrators) new enrollments, above the role-authorized shortcuts
+  (decision 33)
 - Spring Boot backend scaffold
 - Public backend health endpoint under `/api/v1/health`
 - Actuator health endpoint

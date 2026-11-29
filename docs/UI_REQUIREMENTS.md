@@ -749,10 +749,20 @@ iPhone (Safari) steps.
 The dashboard (decision 33) is the first page after sign-in. It shows:
 
 - A greeting with the user's first name, today's date and the active branch.
-- **Today's classes**: a timeline in start-time order. Each class shows its
-  batch, course, room and (for administrators) lecturer, plus one state:
-  Submitted, In class now, Take attendance, Later today, or Cancelled /
-  Rescheduled. Every class except cancelled ones opens its attendance sheet.
+- A week strip beside the greeting: today (in charcoal) and the next six days,
+  each with its date and one gold bar per class (a number when there are more
+  than four). Cancelled and rescheduled classes are not counted.
+- **Today's classes**: a full-width band of class cards in start-time order.
+  The cards share the width, so one class or six always fill the row; a wide
+  card lays out in one line. Each shows its time, batch, course, room and (for
+  administrators) lecturer, plus one state: Submitted, In class now, Take
+  attendance, Later today, or Cancelled / Rescheduled, with a matching colour on
+  its left edge. Every class except cancelled ones opens its attendance sheet.
+- Below it, three lists side by side at equal height, each with at most five
+  rows and its link at the bottom (two lists for lecturers, who have no
+  enrollments; they stack on narrower screens):
+- **Coming up**: the next five classes after today, with a link to the
+  timetable.
 - **Waiting for attendance**: earlier classes whose attendance was not
   submitted, oldest first, five at a time with the total and a link to the
   Attendance page.
@@ -760,7 +770,8 @@ The dashboard (decision 33) is the first page after sign-in. It shows:
   opening the enrollment.
 - The role-based workspace shortcuts below.
 
-Each panel loads on its own, with its own loading text, empty message and error
+All dashboard panels share the gold top edge of the workspace cards. Each
+panel loads on its own, with its own loading text, empty message and error
 with "Try again". The page reloads when the active branch changes. Count cards
 and finance figures from §5 and §6 come in Phase 11.
 

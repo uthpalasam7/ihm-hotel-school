@@ -97,9 +97,11 @@
     served over HTTPS.
 
 33. Daily dashboard (29 November 2026): the dashboard opens with a greeting and
-    today's date, then "Today's classes" as a timeline (each class shows Submitted,
+    today's date and a week strip (today and the next six days, one gold bar
+    per class), then "Today's classes" as a full-width band of class cards (each shows Submitted,
     In class now, Take attendance, Later today, or Cancelled/Rescheduled and links
-    to its attendance sheet), "Waiting for attendance" (earlier classes not yet
+    to its attendance sheet), three equal-height lists side by side: "Coming up"
+    (the next five classes after today), "Waiting for attendance" (earlier classes not yet
     submitted, oldest first, five shown with the total), and, for administrators
     only, "New enrollments" (the five most recently added). The workspace
     shortcuts stay below. It reuses existing scoped endpoints (sessions list,

@@ -12,11 +12,29 @@
     />
   } @else {
     <header class="day-header">
-      <h1>{{ greeting() }}</h1>
-      <p>{{ now() | date: 'EEEE, d MMMM y' }} at {{ activeBranch()?.name }}</p>
+      <div class="day-title">
+        <h1>{{ greeting() }}</h1>
+        <p>{{ now() | date: 'EEEE, d MMMM y' }} at {{ activeBranch()?.name }}</p>
+      </div>
+
+      <ol class="week-strip" aria-label="Classes this week">
+        @for (day of weekDays(); track day.iso) {
+          <li class="week-day" [class.is-today]="day.isToday" [class.is-free]="!day.classes"
+            [attr.aria-label]="(day.isToday ? 'Today, ' : '') + (day.date | date: 'EEEE d MMMM') + ': ' + (week().loading ? 'loading' : classCount(day.classes))">
+            <span class="week-name" aria-hidden="true">{{ day.isToday ? 'Today' : (day.date | date: 'EEE') }}</span>
+            <span class="week-date" aria-hidden="true">{{ day.date | date: 'd' }}</span>
+            <span class="week-bars" aria-hidden="true">
+              @if (day.classes > 4) {
+                <span class="week-more">{{ day.classes }}</span>
+              } @else {
+                @for (bar of bars(day.classes); track bar) { <span class="week-bar"></span> }
+              }
+            </span>
+          </li>
+        }
+      </ol>
     </header>
 
-    <div class="day-grid">
       <section class="panel today-panel" aria-labelledby="today-heading">
         <div class="panel-heading">
           <h2 id="today-heading">Today’s classes</h2>
@@ -36,16 +54,16 @@
             <a routerLink="/sessions">Open the class timetable</a>
           </div>
         } @else {
-          <ol class="timeline">
+          <ol class="today-classes">
             @for (session of today().rows; track session.id) {
               @let state = todayState(session);
-              <li class="timeline-item" [class]="'is-' + state">
+              <li class="today-class" [class]="'today-class is-' + state">
                 @if (state === 'cancelled') {
-                  <div class="timeline-row">
+                  <div class="class-card">
                     <ng-container *ngTemplateOutlet="classRow; context: { $implicit: session, state }" />
                   </div>
                 } @else {
-                  <a class="timeline-row" [routerLink]="['/sessions', session.id, 'attendance']"
+                  <a class="class-card" [routerLink]="['/sessions', session.id, 'attendance']"
                     [attr.aria-label]="session.batchNumber + ', ' + time(session.startTime) + ' to ' + time(session.endTime) + ', ' + stateLabel(state, session) + ', open attendance sheet'">
                     <ng-container *ngTemplateOutlet="classRow; context: { $implicit: session, state }" />
                   </a>
@@ -56,7 +74,47 @@
         }
       </section>
 
-      <div class="side-panels">
+      <div class="list-row" [class.is-three]="isAdmin()">
+        <section class="panel" aria-labelledby="upcoming-heading">
+          <div class="panel-heading">
+            <h2 id="upcoming-heading">Coming up</h2>
+          </div>
+          <p class="panel-intro">The next classes over the coming six days.</p>
+
+          @if (week().loading) {
+            <p class="panel-note" role="status">Loading the week…</p>
+          } @else if (week().error) {
+            <p class="panel-note is-error" role="alert">{{ week().error }}
+              <button type="button" class="text-button" (click)="load()">Try again</button></p>
+          } @else if (!upcoming().rows.length) {
+            <div class="panel-empty">
+              <p>No classes in the next six days.</p>
+            </div>
+            <a class="panel-more" routerLink="/sessions">Open the class timetable</a>
+          } @else {
+            <ul class="compact-list">
+              @for (session of upcoming().rows; track session.id) {
+                <li>
+                  <div class="compact-row">
+                    <span class="item-date">{{ session.sessionDate | date: 'EEE d' }}</span>
+                    <span class="item-main">
+                      <strong>{{ session.batchNumber }}</strong>
+                      <small>{{ time(session.startTime) }}–{{ time(session.endTime) }}, {{ session.courseName }}</small>
+                    </span>
+                  </div>
+                </li>
+              }
+            </ul>
+            <a class="panel-more" routerLink="/sessions">
+              @if (upcoming().total > upcoming().rows.length) {
+                See all {{ upcoming().total }} in the timetable
+              } @else {
+                Open the class timetable
+              }
+            </a>
+          }
+        </section>
+
         <section class="panel" aria-labelledby="waiting-heading">
           <div class="panel-heading">
             <h2 id="waiting-heading">Waiting for attendance</h2>
@@ -128,7 +186,6 @@
           </section>
         }
       </div>
-    </div>
 
     @if (quickActions().length) {
       <section class="workspace-section" aria-labelledby="quick-actions-heading">
@@ -170,10 +227,7 @@
 </section>
 
 <ng-template #classRow let-session let-state="state">
-  <span class="slot">
-    <strong>{{ time(session.startTime) }}</strong>
-    <small>{{ time(session.endTime) }}</small>
-  </span>
+  <span class="class-time">{{ time(session.startTime) }}–{{ time(session.endTime) }}</span>
   <span class="class-copy">
     <strong>{{ session.batchNumber }}</strong>
     <span class="course">{{ session.courseName }}</span>

@@ -33,11 +33,20 @@ interface Panel<T> {
   total: number;
 }
 
-/** Where a class from today stands, as shown on the dashboard timeline. */
+/** One day in the week strip: its date and how many classes run that day. */
+export interface WeekDay {
+  iso: string;
+  date: Date;
+  classes: number;
+  isToday: boolean;
+}
+
+/** Where a class from today stands, as shown on its class card. */
 export type TodayState = 'submitted' | 'now' | 'take' | 'later' | 'cancelled';
 
 const ADMINS = ['SUPER_ADMIN', 'ADMIN'];
 const PANEL_LIMIT = 5;
+const WEEK_DAYS = 7;
 
 @Component({
   selector: 'app-dashboard-home',
@@ -67,7 +76,31 @@ export class DashboardHomeComponent {
     return firstName ? `${part}, ${firstName}` : part;
   });
 
-  protected readonly today = signal<Panel<ClassSession>>(emptyPanel());
+  /** Classes from today through the next six days, in date and time order. */
+  protected readonly week = signal<Panel<ClassSession>>(emptyPanel());
+  protected readonly todayIso = computed(() => toIsoDate(this.now()));
+  protected readonly today = computed<Panel<ClassSession>>(() => {
+    const week = this.week();
+    const rows = week.rows.filter((session) => session.sessionDate === this.todayIso());
+    return { ...week, rows, total: rows.length };
+  });
+  protected readonly weekDays = computed<WeekDay[]>(() => {
+    const now = this.now();
+    const counts = new Map<string, number>();
+    for (const session of this.week().rows) {
+      if (isActive(session)) counts.set(session.sessionDate, (counts.get(session.sessionDate) ?? 0) + 1);
+    }
+    return Array.from({ length: WEEK_DAYS }, (_, offset) => {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+      const iso = toIsoDate(date);
+      return { iso, date, classes: counts.get(iso) ?? 0, isToday: offset === 0 };
+    });
+  });
+  /** The next few classes after today, for the "Coming up" list. */
+  protected readonly upcoming = computed(() => {
+    const later = this.week().rows.filter((session) => session.sessionDate > this.todayIso() && isActive(session));
+    return { rows: later.slice(0, PANEL_LIMIT), total: later.length };
+  });
   protected readonly waiting = signal<Panel<IncompleteSession>>(emptyPanel());
   protected readonly enrollments = signal<Panel<Enrollment>>(emptyPanel());
 
@@ -90,11 +123,13 @@ export class DashboardHomeComponent {
     const today = toIsoDate(now);
     const yesterday = toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
 
-    this.fill(this.today, this.sessionService.list({ dateFrom: today, dateTo: today, size: 50 }).pipe(
-      map((page) => ({ rows: [...page.content].sort(byStartTime), total: page.totalElements })),
-    ), 'Today’s classes could not be loaded.');
+    const weekEnd = toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + WEEK_DAYS - 1));
 
-    // Today's classes are already on the timeline, so this panel lists earlier days only.
+    this.fill(this.week, this.sessionService.list({ dateFrom: today, dateTo: weekEnd, size: 100 }).pipe(
+      map((page) => ({ rows: [...page.content].sort(byDateAndTime), total: page.totalElements })),
+    ), 'This week’s classes could not be loaded.');
+
+    // Today's classes are already shown above, so this panel lists earlier days only.
     this.fill(this.waiting, this.attendanceService.incompleteSessions({ dateTo: yesterday, page: 0, size: PANEL_LIMIT }).pipe(
       map((page) => ({ rows: page.content, total: page.totalElements })),
     ), 'Classes waiting for attendance could not be loaded.');
@@ -123,6 +158,16 @@ export class DashboardHomeComponent {
       case 'later': return 'Later today';
       case 'cancelled': return session.status === 'RESCHEDULED' ? 'Rescheduled' : 'Cancelled';
     }
+  }
+
+  /** "2 classes", "1 class" or "No classes", for the week strip's labels. */
+  protected classCount(count: number): string {
+    return count === 0 ? 'No classes' : count === 1 ? '1 class' : `${count} classes`;
+  }
+
+  /** Up to four bars per day in the week strip; busier days show a number instead of more bars. */
+  protected bars(count: number): number[] {
+    return Array.from({ length: Math.min(count, 4) }, (_, index) => index);
   }
 
   protected time(value: string): string {
@@ -206,8 +251,12 @@ function emptyPanel<T>(): Panel<T> {
   return { loading: true, error: null, rows: [], total: 0 };
 }
 
-function byStartTime(a: ClassSession, b: ClassSession): number {
-  return a.startTime.localeCompare(b.startTime) || a.id - b.id;
+function byDateAndTime(a: ClassSession, b: ClassSession): number {
+  return a.sessionDate.localeCompare(b.sessionDate) || a.startTime.localeCompare(b.startTime) || a.id - b.id;
+}
+
+function isActive(session: ClassSession): boolean {
+  return session.status !== 'CANCELLED' && session.status !== 'RESCHEDULED';
 }
 
 function timeOf(date: Date): string {

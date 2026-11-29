@@ -49,6 +49,9 @@ describe('DashboardHomeComponent', () => {
       session(3, '10:00', '12:00'),
       session(4, '07:00', '09:00'),
       session(5, '16:00', '18:00', { status: 'CANCELLED' }),
+      session(6, '09:00', '12:00', { sessionDate: '2026-12-01', batchNumber: '2026/CK06' }),
+      session(7, '13:00', '16:00', { sessionDate: '2026-11-30', batchNumber: '2026/CK07' }),
+      session(8, '08:00', '10:00', { sessionDate: '2026-11-30', batchNumber: '2026/CK08', status: 'CANCELLED' }),
     ]))) };
     attendance = { incompleteSessions: vi.fn(() => of(page([waitingRow], 9))) };
     enrollments = { list: vi.fn(() => of(page([enrollment]))) };
@@ -81,16 +84,34 @@ describe('DashboardHomeComponent', () => {
     const element = await start(['ADMIN']);
     expect(element.querySelector('h1')?.textContent).toContain('Good morning, Uthpala');
     expect(element.textContent).toContain('Sunday, 29 November 2026 at IHM Hotel School');
-    expect(sessions.list).toHaveBeenCalledWith(expect.objectContaining({ dateFrom: '2026-11-29', dateTo: '2026-11-29' }));
+    expect(sessions.list).toHaveBeenCalledWith(expect.objectContaining({ dateFrom: '2026-11-29', dateTo: '2026-12-05' }));
 
-    const rows = [...element.querySelectorAll('.timeline-item')];
-    expect(rows.map((row) => row.querySelector('.slot strong')?.textContent?.trim()))
-      .toEqual(['07:00', '08:00', '10:00', '13:00', '16:00']);
+    const rows = [...element.querySelectorAll('.today-class')];
+    expect(rows.map((row) => row.querySelector('.class-time')?.textContent?.trim()))
+      .toEqual(['07:00–09:00', '08:00–10:00', '10:00–12:00', '13:00–15:00', '16:00–18:00']);
     expect(rows.map((row) => row.querySelector('.state')?.textContent?.trim()))
       .toEqual(['Take attendance', '✓ Submitted', 'In class now', 'Later today', 'Cancelled']);
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/sessions/4/attendance');
     expect(rows[4].querySelector('a')).toBeNull();
     expect(rows[0].textContent).toContain('Nimal Perera, Kitchen 1');
+  });
+
+  it('shows the week at a glance and the next classes after today, grouped by day', async () => {
+    const element = await start(['ADMIN']);
+    const days = [...element.querySelectorAll('.week-day')];
+    expect(days.length).toBe(7);
+    expect(days[0].getAttribute('aria-label')).toBe('Today, Sunday 29 November: 4 classes');
+    expect(days[1].getAttribute('aria-label')).toBe('Monday 30 November: 1 class');
+    expect(days[3].getAttribute('aria-label')).toBe('Wednesday 2 December: No classes');
+    expect(days[0].querySelector('.week-more')?.textContent?.trim()).toBeUndefined();
+    expect(days[0].querySelectorAll('.week-bar').length).toBe(4);
+
+    const upcoming = [...element.querySelectorAll('[aria-labelledby="upcoming-heading"] li')];
+    expect(upcoming.map((row) => row.querySelector('.item-date')?.textContent?.trim())).toEqual(['Mon 30', 'Tue 1']);
+    expect(upcoming[0].textContent).toContain('13:00–16:00');
+    expect(element.querySelector('[aria-labelledby="upcoming-heading"]')?.textContent).not.toContain('2026/CK08');
+    expect(element.querySelector('.list-row.is-three')).toBeTruthy();
+    expect(element.textContent).toContain('Open the class timetable');
   });
 
   it('shows earlier classes waiting for attendance and the newest enrollments to administrators', async () => {
@@ -112,6 +133,7 @@ describe('DashboardHomeComponent', () => {
     const element = await start(['LECTURER']);
     expect(enrollments.list).not.toHaveBeenCalled();
     expect(element.textContent).not.toContain('New enrollments');
+    expect(element.querySelector('.list-row.is-three')).toBeNull();
     expect(element.textContent).not.toContain('Nimal Perera');
     expect(element.textContent).toContain('Kitchen 1');
     expect(element.querySelector('a[href="/sessions"]')).toBeTruthy();
@@ -123,6 +145,7 @@ describe('DashboardHomeComponent', () => {
     attendance.incompleteSessions.mockReturnValue(of(page([])));
     const element = await start(['LECTURER']);
     expect(element.textContent).toContain('No classes today.');
+    expect(element.textContent).toContain('No classes in the next six days.');
     expect(element.textContent).toContain('All caught up.');
     expect(element.querySelector('.count.is-alert')).toBeNull();
   });
@@ -130,10 +153,10 @@ describe('DashboardHomeComponent', () => {
   it('shows a panel error with a way to try again', async () => {
     sessions.list.mockReturnValueOnce(throwError(() => new Error('offline')));
     const element = await start(['ADMIN']);
-    expect(element.textContent).toContain('Today’s classes could not be loaded.');
+    expect(element.textContent).toContain('This week’s classes could not be loaded.');
     (element.querySelector('.today-panel .text-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(sessions.list).toHaveBeenCalledTimes(2);
-    expect(element.querySelectorAll('.timeline-item').length).toBe(5);
+    expect(element.querySelectorAll('.today-class').length).toBe(5);
   });
 });
