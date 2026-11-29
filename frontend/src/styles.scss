@@ -506,3 +506,15 @@ button {
     button-color: #ffffff,
   ));
 }
+
+// Down arrow for search fields that also open as a dropdown (e.g. batch filters),
+// matching the Material select arrow so they read as pickable.
+.ihm-picker-arrow {
+  border-left: 0.3125rem solid transparent;
+  border-right: 0.3125rem solid transparent;
+  border-top: 0.3125rem solid currentColor;
+  color: var(--mat-select-enabled-arrow-color, var(--ihm-text-muted));
+  display: inline-block;
+  margin-inline: 0.75rem;
+  vertical-align: middle;
+}

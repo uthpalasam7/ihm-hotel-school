@@ -7,8 +7,9 @@
     <div class="filters">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Batch</mat-label>
-        <input matInput [formControl]="batchSearch" [matAutocomplete]="batchAuto" placeholder="Search batch number or course" />
-        <mat-autocomplete #batchAuto="matAutocomplete" [displayWith]="displayBatch" (optionSelected)="chooseBatch($event)">
+        <input matInput [formControl]="batchSearch" [matAutocomplete]="batchAuto" placeholder="Select…" (focus)="batchPickerOpened.next()" />
+        <span matSuffix class="ihm-picker-arrow" aria-hidden="true"></span>
+        <mat-autocomplete #batchAuto="matAutocomplete" panelWidth="min(22rem, calc(100vw - 2rem))" [displayWith]="displayBatch" (optionSelected)="chooseBatch($event)">
           @for (option of batchOptions(); track option.id) { <mat-option [value]="option">{{ option.batchNumber }} · {{ option.course.name }}</mat-option> }
         </mat-autocomplete>
       </mat-form-field>
@@ -38,7 +39,7 @@
   @if (success()) { <p class="success" role="status">{{ success() }}</p> }
   @if (detailLoading()) { <p role="status">Loading the latest session details…</p> }
   @if (selected(); as session) {
-    <mat-card appearance="outlined" class="detail-card"><mat-card-content>
+    <mat-card #detailCard appearance="outlined" class="detail-card"><mat-card-content>
       <div class="detail-heading"><div><h2>{{ session.batchNumber }} · {{ session.sessionDate | date:'EEE, d MMM y' }}</h2>
         <p>{{ session.courseName }} · {{ session.startTime | slice:0:5 }}–{{ session.endTime | slice:0:5 }}</p></div>
         <app-status-chip [value]="session.status" /><button mat-button type="button" (click)="closeDetail()">Close details</button>

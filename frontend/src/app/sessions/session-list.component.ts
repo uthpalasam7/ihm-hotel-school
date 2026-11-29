@@ -1,5 +1,6 @@
 import { DatePipe, SlicePipe } from '@angular/common';
-import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ScrollDispatcher } from '@angular/cdk/scrolling';
+import { Component, DestroyRef, ElementRef, Injector, OnInit, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
@@ -14,8 +15,9 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subscription, catchError, debounceTime, finalize, forkJoin, map, of, switchMap } from 'rxjs';
+import { Subject, Subscription, finalize, forkJoin, map, of, switchMap } from 'rxjs';
 import { Batch, BatchLecturer } from '../batches/batch.models';
+import { batchPickerOptions } from '../batches/batch-picker';
 import { BatchService } from '../batches/batch.service';
 import { ActiveBranchService } from '../core/auth/active-branch.service';
 import { errorMessage } from '../shared/api-error';
@@ -64,6 +66,12 @@ export class SessionListComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly scrollDispatcher = inject(ScrollDispatcher);
+  private readonly detailCard = viewChild('detailCard', { read: ElementRef });
+  /** Where the page was scrolled when details were opened, so closing them returns there. */
+  private returnScrollTop: number | null = null;
   private readRequest?: Subscription;
   private detailRequest?: Subscription;
   private initialized = false;
@@ -90,6 +98,8 @@ export class SessionListComponent implements OnInit {
   readonly columns = ['date', 'batch', 'time', 'lecturer', 'status', 'actions'];
   readonly weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   readonly batchSearch = new FormControl<string | Batch>('', { nonNullable: true });
+  /** Emits when the batch field is opened, to list batches before anything is typed. */
+  readonly batchPickerOpened = new Subject<void>();
   readonly lecturerId = new FormControl<number | null>({ value: null, disabled: true });
   readonly status = new FormControl<SessionStatus | ''>('', { nonNullable: true });
   readonly dateFrom = new FormControl<DateValue>(monthStart(new Date()));
@@ -122,11 +132,9 @@ export class SessionListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.batchSearch.valueChanges.pipe(debounceTime(250), switchMap(value => {
-      const term = typeof value === 'string' ? value.trim() : '';
-      return term ? this.batches.list({ search: term, page: 0, size: 20 }).pipe(
-        map(result => result.content), catchError(() => of([] as Batch[]))) : of([] as Batch[]);
-    }), takeUntilDestroyed(this.destroyRef)).subscribe(options => this.batchOptions.set(options));
+    batchPickerOptions(this.batchSearch, this.batchPickerOpened, this.batches)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(options => this.batchOptions.set(options));
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const id = Number(params.get('batchId'));
       this.scopeBatchId = Number.isInteger(id) && id > 0 ? id : null;
@@ -263,15 +271,33 @@ export class SessionListComponent implements OnInit {
 
   open(session: Pick<ClassSession, 'id'>, clearError = true): void {
     this.detailRequest?.unsubscribe(); this.detailLoading.set(true); if (clearError) this.actionError.set(null);
+    // Opening from the calendar or list (not switching between linked sessions) remembers where the user was.
+    if (!this.selected()) this.returnScrollTop = this.scrollContainer()?.scrollTop ?? null;
     this.detailRequest = this.api.get(session.id).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.detailLoading.set(false))).subscribe({
-      next: result => this.selected.set(result),
+      next: result => { this.selected.set(result); this.revealDetail(); },
       error: error => {
         this.actionError.set(errorMessage(error));
         if (error.status === 403) this.clearInaccessibleSession();
       },
     });
   }
-  closeDetail(): void { this.selected.set(null); }
+  closeDetail(): void {
+    this.selected.set(null);
+    const scrollable = this.scrollContainer();
+    if (scrollable && this.returnScrollTop !== null) {
+      const top = this.returnScrollTop;
+      afterNextRender(() => scrollable.scrollTo({ top }), { injector: this.injector });
+    }
+    this.returnScrollTop = null;
+  }
+  /** The details card sits above the calendar; bring it into view instead of making the user scroll up. */
+  private revealDetail(): void {
+    afterNextRender(() => this.detailCard()?.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), { injector: this.injector });
+  }
+  /** The shell's scrolling content area that contains this page. */
+  private scrollContainer(): HTMLElement | undefined {
+    return this.scrollDispatcher.getAncestorScrollContainers(this.host)[0]?.getElementRef().nativeElement;
+  }
   canChange(session: ClassSession): boolean { return session.status === 'SCHEDULED' && !session.attendanceSubmittedAt; }
   replacementFor(session: ClassSession): ClassSession | undefined { return this.rows().find(row => row.originalSessionId === session.id); }
 

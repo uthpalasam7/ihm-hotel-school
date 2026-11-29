@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
+import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -134,5 +135,25 @@ describe('SessionListComponent', () => {
     api.get.mockReturnValue(throwError(() => ({ status: 403, error: { message: 'Access denied' } })));
     component.open(session); fixture.detectChanges();
     expect(component.selected()).toBeNull(); expect(component.canAdd()).toBe(false);
+  });
+
+  it('brings opened details into view and returns to the same place in the calendar when closed', async () => {
+    const content = { scrollTop: 600, scrollTo: vi.fn() };
+    vi.spyOn(TestBed.inject(ScrollDispatcher), 'getAncestorScrollContainers')
+      .mockReturnValue([{ getElementRef: () => ({ nativeElement: content }) }] as never);
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
+    await start();
+
+    component.open(session); fixture.detectChanges(); TestBed.tick();
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(scrollIntoView.mock.contexts[0]).toBe(fixture.nativeElement.querySelector('.detail-card'));
+
+    content.scrollTop = 150;
+    component.open({ id: session.id }); fixture.detectChanges(); TestBed.tick();
+    component.closeDetail(); fixture.detectChanges(); TestBed.tick();
+    expect(fixture.nativeElement.querySelector('.detail-card')).toBeNull();
+    expect(content.scrollTo).toHaveBeenCalledWith({ top: 600 });
+    delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
   });
 });

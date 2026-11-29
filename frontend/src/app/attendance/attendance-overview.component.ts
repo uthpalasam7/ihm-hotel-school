@@ -12,8 +12,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, Subscription, catchError, debounceTime, finalize, map, of, switchMap } from 'rxjs';
+import { Observable, Subject, Subscription, finalize, map } from 'rxjs';
 import { Batch } from '../batches/batch.models';
+import { batchPickerOptions } from '../batches/batch-picker';
 import { BatchService } from '../batches/batch.service';
 import { ActiveBranchService } from '../core/auth/active-branch.service';
 import { errorMessage } from '../shared/api-error';
@@ -77,6 +78,8 @@ export class AttendanceOverviewComponent implements OnInit {
   readonly percentageColumns = ['student', 'present', 'late', 'absent', 'excused', 'unmarked', 'percentage'];
 
   readonly batchSearch = new FormControl<string | Batch>('', { nonNullable: true });
+  /** Emits when the batch field is opened, to list batches before anything is typed. */
+  readonly batchPickerOpened = new Subject<void>();
   readonly dateFrom = new FormControl<DateValue>(null);
   readonly dateTo = new FormControl<DateValue>(null);
   readonly search = new FormControl('', { nonNullable: true });
@@ -95,11 +98,9 @@ export class AttendanceOverviewComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.batchSearch.valueChanges.pipe(debounceTime(250), switchMap(value => {
-      const term = typeof value === 'string' ? value.trim() : '';
-      return term ? this.batches.list({ search: term, page: 0, size: 20 }).pipe(
-        map(result => result.content), catchError(() => of([] as Batch[]))) : of([] as Batch[]);
-    }), takeUntilDestroyed(this.destroyRef)).subscribe(options => this.batchOptions.set(options));
+    batchPickerOptions(this.batchSearch, this.batchPickerOpened, this.batches)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(options => this.batchOptions.set(options));
 
     const params = this.route.snapshot.queryParamMap;
     const requested = params.get('view') as OverviewView | null;

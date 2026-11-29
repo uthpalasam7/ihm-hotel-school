@@ -60,6 +60,15 @@ filters returns to page one; pagination keeps the last applied filters. A Reset
 clears only user-selected filters, not a student or batch scope opened from a
 related record. Show that scope separately with a `Show all` link.
 
+A batch filter is a searchable dropdown (`batchPickerOptions` in
+`batches/batch-picker.ts`): opening it lists the 20 most recent batches the user can
+see, and typing narrows the list by batch number or course. Show the dropdown arrow
+(`.ihm-picker-arrow`) so it reads as pickable.
+
+When a page shows record details above a calendar or list, bring the details into
+view when a record is opened, and return to the previous scroll position when they
+are closed.
+
 For paged lists, request data from the server. Use `mat-paginator` with first/last
 controls and 10, 20, 50, and 100 rows per page. A change of page size must be
 sent to the API; a new search or filter resets to page zero. Keep loading, empty,

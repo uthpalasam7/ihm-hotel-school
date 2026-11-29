@@ -6,8 +6,9 @@
     <div class="filters">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Batch</mat-label>
-        <input matInput [formControl]="batchSearch" [matAutocomplete]="batchAuto" placeholder="Search batch number or course" />
-        <mat-autocomplete #batchAuto="matAutocomplete" [displayWith]="displayBatch" (optionSelected)="chooseBatch($event)">
+        <input matInput [formControl]="batchSearch" [matAutocomplete]="batchAuto" placeholder="Select…" (focus)="batchPickerOpened.next()" />
+        <span matSuffix class="ihm-picker-arrow" aria-hidden="true"></span>
+        <mat-autocomplete #batchAuto="matAutocomplete" panelWidth="min(22rem, calc(100vw - 2rem))" [displayWith]="displayBatch" (optionSelected)="chooseBatch($event)">
           @for (option of batchOptions(); track option.id) { <mat-option [value]="option">{{ option.batchNumber }} · {{ option.course.name }}</mat-option> }
         </mat-autocomplete>
       </mat-form-field>
