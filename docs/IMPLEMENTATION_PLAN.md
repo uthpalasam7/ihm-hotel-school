@@ -333,6 +333,7 @@ alongside for the first weeks.
 | P.3 — Production packaging | Bring forward 15.1: production Dockerfiles and compose stack, environment-variable guide, no secrets in the repo. | Images build and the full stack starts on a clean machine from the documented variables. |
 | P.4 — Backup and restore | Bring forward 15.2: scheduled database and card-file backups kept off the server, with a rehearsed restore. | A backup restores successfully into a clean environment. |
 | P.5 — Cloud server and HTTPS | Bring forward the needed part of 15.3: provision the cloud server, reverse proxy with HTTPS on the application subdomain, health check and log access. Set up the school-domain sender address (SMTP settings plus SPF, DKIM and DMARC DNS records). Needs the school domain (external blocker). | The pilot site is reachable over HTTPS, health checks pass, and a card email from the school address reaches an inbox, not spam. |
+| P.E — Pilot extras (decision 31) | Dark theme with an Appearance choice (done 29 November 2026); then scan beep and vibration, installable app (home-screen icon), and a simple daily dashboard. | Each works on a phone in class; checked in both themes. |
 | P.6 — Pilot launch | Create the pilot batch and lecturer accounts, print cards, brief lecturers, and run attendance alongside paper. Record findings. | Two weeks of attendance match the paper record; findings are logged. |
 
 ## Phase 9 — Discounts and Waivers

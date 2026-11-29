@@ -10,12 +10,12 @@ p { line-height: 1.5; }
 .filter-actions { display: flex; gap: var(--ihm-space-2); justify-content: flex-end; }
 .section-heading h2 { margin: 0; }
 .search-row mat-form-field { flex: 1; min-width: 0; }
-.choice-row { padding: .75rem 0; border-bottom: 1px solid #e5e5e5; }
-.choice-row span { display: block; margin-top: .3rem; font-size: .875rem; color: #626262; }
-.selected-record { background: #f7f5ef; border-left: 3px solid #b0852c; padding: 1rem; }
+.choice-row { padding: .75rem 0; border-bottom: 1px solid var(--ihm-border); }
+.choice-row span { display: block; margin-top: .3rem; font-size: .875rem; color: var(--ihm-text-muted); }
+.selected-record { background: var(--ihm-surface-sunken); border-left: 3px solid var(--ihm-primary); padding: 1rem; }
 .selected-record p { margin: .5rem 0; }
-.muted { color: #626262; font-size: .9rem; }
-.error-message { color: #b3261e; padding: .75rem; background: #fff4f2; border-radius: .4rem; }
+.muted { color: var(--ihm-text-muted); font-size: .9rem; }
+.error-message { color: var(--ihm-error); padding: .75rem; background: var(--ihm-error-bg); border-radius: .4rem; }
 .actions { justify-content: flex-end; margin-top: 1.25rem; flex-wrap: wrap; }
 .table-wrap { overflow-x: auto; }
 .enrollment-list-grid table { min-width: 62rem; }

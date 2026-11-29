@@ -20,7 +20,7 @@ form {
 }
 
 .form-error {
-  background: #fdecec;
+  background: var(--ihm-error-bg);
   border: 1px solid var(--ihm-error-border);
   border-radius: var(--ihm-radius-sm);
   color: var(--ihm-error);

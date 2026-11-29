@@ -106,9 +106,9 @@ export const HELP_GUIDES: HelpGuide[] = [
     steps: [
       'Open “Batches” and tap “Add batch”.',
       'Choose the course and enter the batch number, start date and end date. Tap “Continue to fees”.',
-      'Enter the registration fee, the course fee with its installments, and the examination fee. Tap “Continue to lecturers”.',
-      'Tick the lecturers who teach this batch. You can add them later. Tap “Continue to schedule”.',
-      'Choose “Regular weekly schedule” for a fixed timetable, or “Manual sessions” to add classes one by one.',
+      'Enter the registration fee, the course fee with its installments, and the examination fee. Tap “Continue to schedule”.',
+      'Choose “Regular weekly schedule” for a fixed timetable, or “Manual sessions” to add classes one by one. Tap “Continue to lecturers”.',
+      'Tick the lecturers who teach this batch. You can add them later. Tap “Review batch”.',
       'Check the summary and tap “Save batch”.',
     ],
     notes: [

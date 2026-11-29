@@ -1,6 +1,6 @@
 :host { display: block; min-width: 0; }
 .print-page { display: grid; gap: var(--ihm-space-4); min-width: 0; }
-.report-paper { min-width: 0; background: #fff; color: #292929; padding: clamp(1rem, 3vw, 2.5rem); border: 1px solid var(--ihm-border); box-shadow: 0 2px 8px #0000000a; }
+.report-paper { color-scheme: light; min-width: 0; background: #fff; color: #292929; padding: clamp(1rem, 3vw, 2.5rem); border: 1px solid var(--ihm-border); box-shadow: 0 2px 8px #0000000a; }
 .report-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; border-bottom: 2px solid #292929; padding-bottom: 1rem; }
 .report-header img { width: 4rem; height: 4rem; object-fit: contain; }
 .report-header p { margin: .3rem 0; font-size: .875rem; }

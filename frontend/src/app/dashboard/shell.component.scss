@@ -16,7 +16,7 @@
 }
 
 .sidebar {
-  background: var(--ihm-charcoal);
+  background: var(--ihm-nav);
   border-radius: 0;
   color: #ffffff;
   padding: var(--ihm-space-5) var(--ihm-space-4);
@@ -130,8 +130,8 @@ nav a.is-active {
 
 .branch-context {
   align-items: center;
-  background: #faf9f5;
-  border: 1px solid #ded9cd;
+  background: var(--ihm-surface-warm);
+  border: 1px solid var(--ihm-border-warm);
   border-radius: 0.65rem;
   color: var(--ihm-text);
   display: flex;
@@ -155,14 +155,14 @@ nav a.is-active {
 }
 
 .branch-switcher:hover {
-  background: #fffaf0;
-  border-color: #c9ac6c;
-  box-shadow: 0 0.125rem 0.4rem rgb(41 41 41 / 8%);
+  background: var(--ihm-surface-warm);
+  border-color: var(--ihm-primary);
+  box-shadow: 0 0.125rem 0.4rem light-dark(rgb(41 41 41 / 8%), rgb(0 0 0 / 35%));
 }
 
 .branch-context-mark {
   background: var(--ihm-primary);
-  border: 0.22rem solid #f4e4bc;
+  border: 0.22rem solid var(--ihm-primary-soft);
   border-radius: 50%;
   box-sizing: content-box;
   flex: 0 0 auto;
@@ -244,7 +244,7 @@ nav a.is-active {
   align-items: center;
   background: var(--ihm-primary-soft);
   border-radius: 50%;
-  color: #4b370c;
+  color: var(--ihm-primary-strong);
   display: inline-flex;
   font-size: 0.75rem;
   font-weight: 700;
@@ -263,14 +263,27 @@ nav a.is-active {
 }
 
 @media (max-width: 640px) {
+  // One header row on phones: the branch name shortens so the buttons stay visible.
   .topbar {
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: var(--ihm-space-2);
+    padding-inline: var(--ihm-space-3);
   }
 
   .branch-control {
-    flex: 1 1 12rem;
+    flex: 1 1 auto;
     min-width: 0;
+  }
+
+  .topbar-spacer {
+    display: none;
+  }
+
+  .theme-toggle {
+    height: 2.25rem;
+    margin-right: 0;
+    width: 2.25rem;
   }
 
   .branch-context {
@@ -281,4 +294,47 @@ nav a.is-active {
     display: grid;
     gap: 0.05rem;
   }
+}
+
+// Light/dark switch in the header: shows the mode it switches to.
+.theme-toggle {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--ihm-border-warm);
+  border-radius: 50%;
+  color: var(--ihm-primary-strong);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 2.5rem;
+  justify-content: center;
+  margin-right: var(--ihm-space-1);
+  padding: 0;
+  transition: background-color 120ms ease;
+  width: 2.5rem;
+}
+
+.theme-toggle:hover {
+  background: var(--ihm-surface-warm);
+}
+
+.theme-toggle:focus-visible {
+  outline: 0.1875rem solid var(--ihm-focus);
+  outline-offset: 0.125rem;
+}
+
+.theme-icon {
+  fill: none;
+  height: 1.25rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 1.25rem;
+}
+
+.theme-icon circle,
+.theme-icon path:only-child {
+  fill: currentColor;
+  fill-opacity: 0.18;
 }

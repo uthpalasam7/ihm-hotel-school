@@ -62,6 +62,12 @@ No backend change, migration or dependency change.
 - Payments are not covered; they are not recorded until Phase 10.
 - Not yet checked with the receptionist; that is the P.2 exit check.
 
+## Correction (29 November 2026)
+
+"Create a batch" listed the lecturer step before the schedule step. The batch form
+runs General, Fees, Schedule, Lecturers, Review; the guide now follows that order
+and names "Continue to schedule", "Continue to lecturers" and "Review batch".
+
 ## Next
 
 P.3 — Production packaging: production Dockerfiles and compose stack, and the

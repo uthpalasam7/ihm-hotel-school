@@ -77,6 +77,16 @@
     HTTPS) is brought forward from Phase 15; see the Pilot Track in the
     implementation plan. Paper attendance runs alongside for the first weeks.
 
+31. Pilot extras (29 November 2026): before P.3 the owner asked for a dark theme
+    and two small pilot improvements. The theme follows the device setting until
+    the user taps the sun/moon button in the header, which switches between light
+    and dark and is remembered on that device. Dark keeps the brand (warm charcoal surfaces, brighter gold). Printed
+    attendance and the student card preview stay light. Queued next, in order: a
+    beep and vibration on card scans, and installing the app on phones
+    (home-screen icon and name). A simple daily dashboard (today's classes,
+    classes awaiting attendance, recent enrollments) was also agreed and is an
+    early slice of Phase 11.
+
 ## Technical Decisions
 
 1. Angular frontend.

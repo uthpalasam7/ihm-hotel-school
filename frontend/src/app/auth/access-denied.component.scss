@@ -4,8 +4,8 @@
 
 .access-denied {
   align-items: start;
-  background: linear-gradient(135deg, #fffaf0, var(--ihm-surface) 55%);
-  border: 1px solid #ddd5c3;
+  background: linear-gradient(135deg, var(--ihm-surface-warm), var(--ihm-surface) 55%);
+  border: 1px solid var(--ihm-border-warm);
   border-left: 0.25rem solid var(--ihm-primary);
   border-radius: var(--ihm-radius-lg);
   box-shadow: var(--ihm-shadow-sm);
@@ -17,7 +17,7 @@
 
 .status-mark {
   align-items: center;
-  background: #f4ead5;
+  background: var(--ihm-primary-soft);
   border-radius: var(--ihm-radius-sm);
   color: var(--ihm-primary-strong);
   display: inline-flex;

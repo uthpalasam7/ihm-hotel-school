@@ -8,8 +8,8 @@
 }
 
 .welcome-card {
-  background: linear-gradient(120deg, #fffaf0 0%, var(--ihm-surface) 58%);
-  border: 1px solid #ddd5c3;
+  background: linear-gradient(120deg, var(--ihm-surface-warm) 0%, var(--ihm-surface) 58%);
+  border: 1px solid var(--ihm-border-warm);
   border-left: 0.25rem solid var(--ihm-primary);
   box-shadow: var(--ihm-shadow-sm);
   overflow: hidden;
@@ -106,9 +106,9 @@ h1 {
 }
 
 .quick-action-link:hover .quick-action-card {
-  border-color: #c8aa69;
+  border-color: var(--ihm-border-warm);
   border-top-color: var(--ihm-primary);
-  box-shadow: 0 0.5rem 1.25rem rgb(41 41 41 / 10%);
+  box-shadow: 0 0.5rem 1.25rem light-dark(rgb(41 41 41 / 10%), rgb(0 0 0 / 40%));
   transform: translateY(-0.15rem);
 }
 

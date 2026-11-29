@@ -25,6 +25,24 @@ Constrain only a specific form or reading panel when its content needs it.
   concise. Leave short field hints in `mat-hint`; use existing error, success,
   empty-state and confirmation patterns for those distinct messages.
 
+## Colour and themes
+
+The app has a light and a dark theme. It follows the device setting until the
+user taps the sun/moon button in the header, which switches theme and is saved
+on that device (decision 31).
+
+- Use the `--ihm-*` colour tokens from `src/styles.scss` for every colour. Each is
+  defined as `light-dark(<light>, <dark>)`. Do not add fixed hex colours to
+  screens; add a token if none fits.
+- Text: `--ihm-text`, `--ihm-text-muted`, `--ihm-charcoal` (headings). Surfaces:
+  `--ihm-page`, `--ihm-surface`, `--ihm-surface-sunken`, `--ihm-surface-warm`.
+  Borders: `--ihm-border`, `--ihm-border-warm`. States: the `error`, `success`,
+  `warning`, `amber`, `neutral` and `info` families (text, `-bg`, `-border`).
+- `--ihm-nav` is for panels that stay dark in both themes (side menu, Help route).
+- Paper and card previews (printed attendance, the student card) set
+  `color-scheme: light` and keep fixed colours, because they show what is printed.
+- Check new screens in both themes before finishing.
+
 ## Data grids
 
 Use the shared `.ihm-data-grid` class from `frontend/src/styles.scss` on the

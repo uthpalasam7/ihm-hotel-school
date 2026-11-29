@@ -60,7 +60,7 @@ mat-stepper {
 }
 
 .form-error {
-  background: #fdecec;
+  background: var(--ihm-error-bg);
   border: 1px solid var(--ihm-error-border);
   border-radius: var(--ihm-radius-sm);
   color: var(--ihm-error);
@@ -241,9 +241,9 @@ mat-stepper {
 }
 
 .charge-marker {
-  background: #f5ead0;
+  background: var(--ihm-primary-soft);
   border-radius: 50%;
-  color: #6d4d10;
+  color: var(--ihm-primary-strong);
   display: inline-grid;
   font-size: 0.7rem;
   font-weight: 800;
@@ -310,7 +310,7 @@ mat-stepper {
 .selection-heading span {
   background: var(--ihm-charcoal);
   border-radius: 999px;
-  color: #fff;
+  color: var(--ihm-surface);
   display: grid;
   font-size: 0.75rem;
   font-weight: 700;
@@ -352,10 +352,10 @@ mat-stepper {
 }
 
 .lecturer-avatar {
-  background: #f5ead0;
-  border: 1px solid #dfc88f;
+  background: var(--ihm-primary-soft);
+  border: 1px solid var(--ihm-border-warm);
   border-radius: 50%;
-  color: #6d4d10;
+  color: var(--ihm-primary-strong);
   display: grid;
   flex: 0 0 auto;
   font-size: 0.68rem;
@@ -404,7 +404,7 @@ mat-stepper {
 }
 
 .lecturer-option.is-selected {
-  background: #fffbf2;
+  background: var(--ihm-surface-warm);
 }
 
 .lecturer-option mat-checkbox {

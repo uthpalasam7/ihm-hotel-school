@@ -262,6 +262,8 @@ Implemented:
 - Administrator Help: a new-student route, first-time setup checklist and guides for
   students, enrollment, cards, classes, attendance corrections and staff accounts
   (Pilot P.2, [report](docs/PILOT_P2_ADMIN_GUIDANCE.md))
+- Light and dark themes that follow the device setting, with a sun/moon switch in
+  the header (decision 31)
 
 Not implemented yet:
 

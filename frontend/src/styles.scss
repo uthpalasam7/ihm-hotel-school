@@ -14,18 +14,52 @@ $ihm-font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "
 
 :root {
   --ihm-font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ihm-primary: #b0852c;
-  --ihm-primary-strong: #806018;
-  --ihm-primary-soft: #f8e9c6;
-  --ihm-secondary: #8d4f0c;
-  --ihm-charcoal: #292929;
-  --ihm-text: #343434;
-  --ihm-text-muted: #686868;
-  --ihm-page: #f5f5f1;
-  --ihm-surface: #fdfdfd;
-  --ihm-border: #e5e5e5;
-  --ihm-error: #981b1b;
-  --ihm-error-border: #e8a5a5;
+
+  /*
+   * Colour tokens: light-dark(<light>, <dark>). The page follows the system setting
+   * unless the user picks Light or Dark (html.ihm-theme-light / .ihm-theme-dark).
+   * Dark keeps the brand: warm charcoal surfaces with a brighter gold.
+   */
+  --ihm-primary: light-dark(#b0852c, #d4a648);
+  --ihm-primary-strong: light-dark(#806018, #e6c27a);
+  --ihm-primary-soft: light-dark(#f8e9c6, #3b301a);
+  --ihm-secondary: light-dark(#8d4f0c, #e0a15c);
+  /* Heading and emphasis text (charcoal on light, warm white on dark). */
+  --ihm-charcoal: light-dark(#292929, #f3f0e8);
+  /* Dark panels that stay dark in both themes: side menu, Help route. */
+  --ihm-nav: light-dark(#292929, #151412);
+  --ihm-text: light-dark(#343434, #ece9e2);
+  --ihm-text-muted: light-dark(#686868, #a8a397);
+  --ihm-page: light-dark(#f5f5f1, #1d1c1a);
+  --ihm-surface: light-dark(#fdfdfd, #262522);
+  /* Quiet inset areas: notes, other-month days, selected records. */
+  --ihm-surface-sunken: light-dark(#f6f5f1, #211f1d);
+  /* Warm highlight areas: hovered branch picker, Help tips, intro banners. */
+  --ihm-surface-warm: light-dark(#fdf8ec, #2d2820);
+  --ihm-border: light-dark(#e5e5e5, #3d3b36);
+  --ihm-border-warm: light-dark(#ddd0b0, #5a4c2e);
+  --ihm-input-border: light-dark(#777777, #8a857b);
+  --ihm-error: light-dark(#981b1b, #f2a5a0);
+  --ihm-error-bg: light-dark(#fdecec, #3a1f1d);
+  --ihm-error-border: light-dark(#e8a5a5, #6e3330);
+  --ihm-success: light-dark(#17652c, #8fd4a2);
+  --ihm-success-bg: light-dark(#e9f6ed, #1d3324);
+  --ihm-success-border: light-dark(#b6dbc1, #2f5a3b);
+  --ihm-warning: light-dark(#76520a, #f0c674);
+  --ihm-warning-bg: light-dark(#fff5dd, #3a2f15);
+  --ihm-warning-border: light-dark(#ebd29b, #6b5520);
+  --ihm-amber: light-dark(#d98a1c, #e8a04a);
+  --ihm-amber-text: light-dark(#8a4b00, #f3b46b);
+  --ihm-amber-bg: light-dark(#fdebd3, #3d2a14);
+  --ihm-neutral: light-dark(#3e4a52, #c3cbd1);
+  --ihm-neutral-bg: light-dark(#eef1f3, #2e3134);
+  --ihm-neutral-border: light-dark(#d7dde1, #454a4f);
+  --ihm-info: light-dark(#4c5855, #b4c2bf);
+  --ihm-info-strong: light-dark(#355551, #a9cbc6);
+  --ihm-info-bg: light-dark(#f3f6f5, #1f2725);
+  --ihm-info-edge: light-dark(#6b8582, #7fa19d);
+  --ihm-info-icon-bg: light-dark(#dce8e5, #2c3a38);
+  --ihm-focus: light-dark(#5f450e, #f0c674);
   --ihm-space-1: 0.25rem;
   --ihm-space-2: 0.5rem;
   --ihm-space-3: 0.75rem;
@@ -34,7 +68,7 @@ $ihm-font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "
   --ihm-space-6: 2rem;
   --ihm-radius-sm: 0.5rem;
   --ihm-radius-lg: 0.875rem;
-  --ihm-shadow-sm: 0 0.125rem 0.5rem rgb(41 41 41 / 8%);
+  --ihm-shadow-sm: 0 0.125rem 0.5rem light-dark(rgb(41 41 41 / 8%), rgb(0 0 0 / 35%));
   --ihm-content-width: 90rem;
 }
 
@@ -43,7 +77,8 @@ $ihm-font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "
 }
 
 html {
-  color-scheme: light;
+  /* Follow the device setting; a choice in the account menu sets one of the classes below. */
+  color-scheme: light dark;
   background: var(--ihm-page);
   font-family: $ihm-font-family;
 
@@ -58,44 +93,57 @@ html {
     ),
     density: 0,
   ), $overrides: (
-    primary: #b0852c,
-    on-primary: #211a0b,
-    primary-container: #f8e9c6,
-    on-primary-container: #342607,
-    secondary: #8d4f0c,
-    on-secondary: #ffffff,
-    secondary-container: #ffddba,
-    on-secondary-container: #321300,
-    surface: #fdfdfd,
-    surface-container: #f5f5f1,
-    surface-container-low: #fafaf7,
-    outline: #77736a,
-    outline-variant: #ddd8cc,
-    error: #981b1b,
+    primary: light-dark(#b0852c, #d4a648),
+    on-primary: light-dark(#211a0b, #1d1c1a),
+    primary-container: light-dark(#f8e9c6, #3b301a),
+    on-primary-container: light-dark(#342607, #f4e4bc),
+    secondary: light-dark(#8d4f0c, #e0a15c),
+    on-secondary: light-dark(#ffffff, #1d1c1a),
+    secondary-container: light-dark(#ffddba, #4a2c0c),
+    on-secondary-container: light-dark(#321300, #ffddba),
+    surface: light-dark(#fdfdfd, #262522),
+    on-surface: light-dark(#1d1b16, #ece9e2),
+    on-surface-variant: light-dark(#4b4739, #b9b4a8),
+    surface-container: light-dark(#f5f5f1, #2a2926),
+    surface-container-low: light-dark(#fafaf7, #23221f),
+    surface-container-high: light-dark(#efeee9, #302f2b),
+    surface-container-highest: light-dark(#e9e8e2, #373531),
+    outline: light-dark(#77736a, #8a857b),
+    outline-variant: light-dark(#ddd8cc, #46433d),
+    error: light-dark(#981b1b, #f2a5a0),
   ));
 
   @include mat.button-overrides((
-    filled-container-color: #765716,
-    filled-label-text-color: #ffffff,
-    filled-state-layer-color: #ffffff,
+    filled-container-color: light-dark(#765716, #d4a648),
+    filled-label-text-color: light-dark(#ffffff, #1d1c1a),
+    filled-state-layer-color: light-dark(#ffffff, #1d1c1a),
     filled-ripple-color: rgb(255 255 255 / 18%),
     filled-hover-state-layer-opacity: 0.08,
     filled-focus-state-layer-opacity: 0.12,
     filled-pressed-state-layer-opacity: 0.16,
-    filled-disabled-container-color: #dedbd3,
-    filled-disabled-label-text-color: #77736a,
+    filled-disabled-container-color: light-dark(#dedbd3, #3a3833),
+    filled-disabled-label-text-color: light-dark(#77736a, #8a857b),
     filled-container-shape: 0.55rem,
     filled-container-height: 2.625rem,
     filled-horizontal-padding: 1.1rem,
     filled-label-text-weight: 600,
     outlined-container-shape: 0.55rem,
     text-container-shape: 0.45rem,
-    text-label-text-color: #6c5015,
+    text-label-text-color: light-dark(#6c5015, #e6c27a),
     text-label-text-weight: 600,
   ));
 }
 
+html.ihm-theme-light {
+  color-scheme: light;
+}
+
+html.ihm-theme-dark {
+  color-scheme: dark;
+}
+
 body {
+  background: var(--ihm-page);
   color: var(--ihm-text);
   font-family: var(--ihm-font-family);
   margin: 0;
@@ -115,15 +163,15 @@ button {
 }
 
 :focus-visible {
-  outline: 0.1875rem solid #5f450e;
+  outline: 0.1875rem solid var(--ihm-focus);
   outline-offset: 0.125rem;
 }
 
 /* Longer, persistent workflow guidance. Field hints and feedback keep their own styles. */
 .ihm-guidance {
   align-items: start;
-  background: #f3f6f5;
-  border-left: 3px solid #6b8582;
+  background: var(--ihm-info-bg);
+  border-left: 3px solid var(--ihm-info-edge);
   border-radius: var(--ihm-radius-sm);
   color: var(--ihm-text);
   display: grid;
@@ -135,9 +183,9 @@ button {
 
 .ihm-guidance__icon {
   align-items: center;
-  background: #dce8e5;
+  background: var(--ihm-info-icon-bg);
   border-radius: 50%;
-  color: #355551;
+  color: var(--ihm-info-strong);
   display: inline-flex;
   font-size: 0.75rem;
   font-weight: 700;
@@ -154,7 +202,7 @@ button {
 }
 
 .ihm-guidance p {
-  color: #4c5855;
+  color: var(--ihm-info);
   font-size: 0.85rem;
   line-height: 1.5;
   margin: var(--ihm-space-1) 0 0;
@@ -219,7 +267,7 @@ button {
 /* Keep row actions readable while wide desktop tables scroll horizontally. */
 .ihm-sticky-actions .mat-column-actions {
   background: var(--ihm-surface);
-  box-shadow: -0.25rem 0 0.5rem rgb(41 41 41 / 8%);
+  box-shadow: -0.25rem 0 0.5rem light-dark(rgb(41 41 41 / 8%), rgb(0 0 0 / 35%));
 }
 
 .visually-hidden {
@@ -382,28 +430,28 @@ button {
 }
 
 .auth-message.is-error {
-  background: #fdecec;
+  background: var(--ihm-error-bg);
   border-color: var(--ihm-error-border);
   color: var(--ihm-error);
 }
 
 .auth-message.is-success {
-  background: #e9f6ed;
-  border-color: #b6dbc1;
-  color: #17652c;
+  background: var(--ihm-success-bg);
+  border-color: var(--ihm-success-border);
+  color: var(--ihm-success);
 }
 
 .auth-message.is-info {
-  background: #fff8e8;
-  border-color: #e3c782;
-  color: #5f4209;
+  background: var(--ihm-warning-bg);
+  border-color: var(--ihm-warning-border);
+  color: var(--ihm-warning);
 }
 
 .auth-submit {
   width: 100%;
 
   @include mat.progress-spinner-overrides((
-    active-indicator-color: #5f5a50,
+    active-indicator-color: light-dark(#5f5a50, #1d1c1a),
   ));
 }
 

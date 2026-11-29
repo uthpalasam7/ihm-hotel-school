@@ -3,7 +3,7 @@
 .filters-card mat-card-content, .summary-card mat-card-content { padding: var(--ihm-space-4); }
 .filters { align-items: start; display: grid; gap: var(--ihm-space-3); grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .filter-actions { align-items: center; display: flex; gap: var(--ihm-space-2); grid-column: 1 / -1; justify-content: flex-end; }
-.error { color: #a22424; margin: var(--ihm-space-2) 0 0; }
+.error { color: var(--ihm-error); margin: var(--ihm-space-2) 0 0; }
 .helper { color: var(--ihm-text-muted); margin: var(--ihm-space-3) 0 0; }
 .view-switch { display: flex; flex-wrap: wrap; gap: var(--ihm-space-2); }
 .view-switch .active { background: var(--ihm-primary-soft); border-color: var(--ihm-primary); font-weight: 700; }

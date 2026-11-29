@@ -10,6 +10,7 @@ import { filter, map } from 'rxjs';
 import { BranchService } from '../branches/branch.service';
 import { ActiveBranchService } from '../core/auth/active-branch.service';
 import { AuthService } from '../core/auth/auth.service';
+import { ThemeService } from '../core/theme/theme.service';
 
 interface NavigationItem {
   label: string;
@@ -33,6 +34,7 @@ interface NavigationItem {
 export class ShellComponent implements OnInit {
   protected readonly authService = inject(AuthService);
   protected readonly activeBranchService = inject(ActiveBranchService);
+  protected readonly themeService = inject(ThemeService);
   private readonly branchService = inject(BranchService);
   private readonly router = inject(Router);
   private readonly breakpointObserver = inject(BreakpointObserver);

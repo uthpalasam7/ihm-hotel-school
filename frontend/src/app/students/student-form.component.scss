@@ -7,8 +7,8 @@ mat-card-subtitle { color: var(--ihm-text-muted); margin-top: var(--ihm-space-1)
 mat-card-content { padding: var(--ihm-space-5); }
 .form-grid { display: grid; gap: var(--ihm-space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wide { grid-column: 1 / -1; }
-.form-error { background: #fdecec; border: 1px solid var(--ihm-error-border); border-radius: var(--ihm-radius-sm); color: var(--ihm-error); display: grid; gap: var(--ihm-space-1); padding: var(--ihm-space-3); }
-.existing-student { align-items: center; background: #fff5dd; border: 1px solid #ebd29b; border-radius: var(--ihm-radius-sm); display: flex; gap: var(--ihm-space-4); justify-content: space-between; margin-top: var(--ihm-space-4); padding: var(--ihm-space-3); }
+.form-error { background: var(--ihm-error-bg); border: 1px solid var(--ihm-error-border); border-radius: var(--ihm-radius-sm); color: var(--ihm-error); display: grid; gap: var(--ihm-space-1); padding: var(--ihm-space-3); }
+.existing-student { align-items: center; background: var(--ihm-warning-bg); border: 1px solid var(--ihm-warning-border); border-radius: var(--ihm-radius-sm); display: flex; gap: var(--ihm-space-4); justify-content: space-between; margin-top: var(--ihm-space-4); padding: var(--ihm-space-3); }
 .existing-student div { display: grid; gap: var(--ihm-space-1); }
 .existing-student span { color: var(--ihm-text-muted); font-size: .84rem; }
 .field-error { color: var(--ihm-error); font-size: .78rem; font-weight: 700; margin: var(--ihm-space-2) 0 0; }

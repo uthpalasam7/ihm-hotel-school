@@ -110,12 +110,12 @@ mat-card-content {
 }
 
 .selection-card:hover {
-  border-color: #bcb7ad;
+  border-color: var(--ihm-input-border);
 }
 
 .selection-card.is-selected {
-  background: #fcf7eb;
-  border-color: #c7a654;
+  background: var(--ihm-surface-warm);
+  border-color: var(--ihm-primary);
 }
 
 .selection-card > span {

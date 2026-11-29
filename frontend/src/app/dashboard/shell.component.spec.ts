@@ -10,6 +10,7 @@ import { ActiveBranchService } from '../core/auth/active-branch.service';
 import { AuthService } from '../core/auth/auth.service';
 import { CurrentUser } from '../core/auth/auth.models';
 import { ShellComponent } from './shell.component';
+import { ThemeService } from '../core/theme/theme.service';
 
 describe('ShellComponent', () => {
   afterEach(() => {
@@ -395,5 +396,47 @@ describe('ShellComponent', () => {
     expect(await activeLabels('/sessions?view=list')).toEqual(['Class sessions']);
     expect(await activeLabels('/attendance?view=late')).toEqual(['Attendance']);
     scrollTo.mockRestore();
+  });
+
+  it('switches between light and dark from the header button', async () => {
+    localStorage.clear();
+    document.documentElement.classList.remove('ihm-theme-light', 'ihm-theme-dark');
+    const lecturer: CurrentUser = {
+      id: 18,
+      username: 'lecturer',
+      fullName: 'Lecturer User',
+      status: 'ACTIVE',
+      passwordChangeRequired: false,
+      roles: ['LECTURER'],
+      branches: [{ id: 1, code: 'IHM-MAIN', name: 'IHM Hotel School' }],
+    };
+    await TestBed.configureTestingModule({
+      imports: [ShellComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: signal(lecturer).asReadonly(),
+            hasAnyRole: (roles: string[]) => lecturer.roles.some((role) => roles.includes(role)),
+            logout: () => undefined,
+          },
+        },
+        { provide: BranchService, useValue: { changed$: EMPTY, list: () => of({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 }) } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ShellComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    TestBed.inject(ThemeService).setPreference('light');
+    fixture.detectChanges();
+    const toggle = () => fixture.nativeElement.querySelector('button.theme-toggle') as HTMLButtonElement;
+    expect(toggle().getAttribute('aria-label')).toBe('Switch to dark mode');
+    toggle().click();
+    fixture.detectChanges();
+    expect(document.documentElement.classList.contains('ihm-theme-dark')).toBe(true);
+    expect(toggle().getAttribute('aria-label')).toBe('Switch to light mode');
+    document.documentElement.classList.remove('ihm-theme-light', 'ihm-theme-dark');
   });
 });

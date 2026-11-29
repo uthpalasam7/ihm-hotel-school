@@ -4,10 +4,10 @@
 
 .status-chip {
   align-items: center;
-  background: #eef1f3;
-  border: 1px solid #d7dde1;
+  background: var(--ihm-neutral-bg);
+  border: 1px solid var(--ihm-neutral-border);
   border-radius: 999px;
-  color: #3e4a52;
+  color: var(--ihm-neutral);
   display: inline-flex;
   font-size: 0.75rem;
   font-weight: 700;
@@ -26,19 +26,19 @@
 }
 
 .is-success {
-  background: #e9f6ed;
-  border-color: #b6dbc1;
-  color: #17652c;
+  background: var(--ihm-success-bg);
+  border-color: var(--ihm-success-border);
+  color: var(--ihm-success);
 }
 
 .is-danger {
-  background: #fdecec;
-  border-color: #efbcbc;
-  color: #981b1b;
+  background: var(--ihm-error-bg);
+  border-color: var(--ihm-error-border);
+  color: var(--ihm-error);
 }
 
 .is-warning {
-  background: #fff5dd;
-  border-color: #ebd29b;
-  color: #76520a;
+  background: var(--ihm-warning-bg);
+  border-color: var(--ihm-warning-border);
+  color: var(--ihm-warning);
 }
