@@ -259,6 +259,9 @@ Implemented:
 - In-app Help page with the lecturer attendance guide, linked from the menu, the
   attendance sheet and the card scanner (Pilot P.1,
   [report](docs/PILOT_P1_LECTURER_GUIDANCE.md))
+- Administrator Help: a new-student route, first-time setup checklist and guides for
+  students, enrollment, cards, classes, attendance corrections and staff accounts
+  (Pilot P.2, [report](docs/PILOT_P2_ADMIN_GUIDANCE.md))
 
 Not implemented yet:
 

@@ -1,11 +1,11 @@
 <section class="help-page">
   <app-page-header eyebrow="Support" title="Help" subtitle="Short guides for your daily work. Tap a topic to open it." />
 
-  @if (quickPath().length) {
+  @if (quickPath(); as path) {
     <section class="quick-path" aria-labelledby="quick-path-title">
-      <h2 id="quick-path-title">Your class in 3 steps</h2>
+      <h2 id="quick-path-title">{{ path.title }}</h2>
       <ol>
-        @for (step of quickPath(); track step.title) {
+        @for (step of path.steps; track step.title) {
           <li>
             <span class="quick-number" aria-hidden="true">{{ $index + 1 }}</span>
             <strong>{{ step.title }}</strong>

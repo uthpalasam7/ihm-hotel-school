@@ -4,7 +4,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { PageHeaderComponent } from '../shared/page-header.component';
-import { HELP_GROUP_DESCRIPTIONS, HELP_GUIDES, HELP_QUICK_PATH, HelpGuide } from './help-content';
+import { HELP_GROUP_DESCRIPTIONS, HELP_GUIDES, HELP_QUICK_PATHS, HelpGuide, HelpQuickPath } from './help-content';
 import { HelpTextPipe } from './help-text.pipe';
 
 interface HelpGroup {
@@ -38,10 +38,14 @@ export class HelpPageComponent {
     return groups;
   });
 
-  /** The class-day route at the top; shown only when its guides are available to this user. */
-  readonly quickPath = computed(() => {
+  /**
+   * The route at the top: the first one for the user's roles whose guides they can open
+   * (a new student for administrators, a class day for lecturers).
+   */
+  readonly quickPath = computed<HelpQuickPath | null>(() => {
     const available = new Set(this.groups().flatMap((group) => group.guides.map((guide) => guide.id)));
-    return HELP_QUICK_PATH.every((step) => step.topics.every((topic) => available.has(topic.id))) ? HELP_QUICK_PATH : [];
+    return HELP_QUICK_PATHS.find((path) => this.auth.hasAnyRole(path.roles)
+      && path.steps.every((step) => step.topics.every((topic) => available.has(topic.id)))) ?? null;
   });
 
   constructor() {

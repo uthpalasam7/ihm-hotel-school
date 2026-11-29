@@ -316,8 +316,9 @@ provides the operational views needed to complete attendance safely.
 
 ## Pilot Track — Attendance pilot with a new batch
 
-Status: In progress (decision 30). P.1 is implemented and awaits a lecturer
-check ([report](PILOT_P1_LECTURER_GUIDANCE.md)). Next: P.2. Phases 9–15 continue after the pilot
+Status: In progress (decision 30). P.1 and P.2 are implemented and await checks
+with a lecturer and the receptionist ([P.1 report](PILOT_P1_LECTURER_GUIDANCE.md),
+[P.2 report](PILOT_P2_ADMIN_GUIDANCE.md)). Next: P.3. Phases 9–15 continue after the pilot
 starts; the pilot does not replace them.
 
 The project owner starts as administrator and hands daily administration to the
@@ -328,7 +329,7 @@ alongside for the first weeks.
 | Sub-phase | Bounded task | Exit check |
 | --- | --- | --- |
 | P.1 — Lecturer guidance — IMPLEMENTED (29 November 2026, awaiting lecturer check) | Add a role-aware in-app Help page with the lecturer attendance guide: find a class, open its sheet, QR and manual marking, late/excused, submit, and what to do when the camera, scanner or network fails. Link it from the menu and attendance screens. | A lecturer can follow it without help; role and route tests pass. |
-| P.2 — Administrator guidance | Add administrator Help: a first-use setup checklist and step-by-step guides for daily tasks (register a student, enroll, print or email a card, add or change a class, check incomplete attendance, create a lecturer account, reset a password). | The receptionist can do these tasks from Help alone while the owner watches. |
+| P.2 — Administrator guidance — IMPLEMENTED (29 November 2026, awaiting receptionist check) | Add administrator Help: a first-use setup checklist and step-by-step guides for daily tasks (register a student, enroll, print or email a card, add or change a class, check incomplete attendance, create a lecturer account, reset a password). | The receptionist can do these tasks from Help alone while the owner watches. |
 | P.3 — Production packaging | Bring forward 15.1: production Dockerfiles and compose stack, environment-variable guide, no secrets in the repo. | Images build and the full stack starts on a clean machine from the documented variables. |
 | P.4 — Backup and restore | Bring forward 15.2: scheduled database and card-file backups kept off the server, with a rehearsed restore. | A backup restores successfully into a clean environment. |
 | P.5 — Cloud server and HTTPS | Bring forward the needed part of 15.3: provision the cloud server, reverse proxy with HTTPS on the application subdomain, health check and log access. Set up the school-domain sender address (SMTP settings plus SPF, DKIM and DMARC DNS records). Needs the school domain (external blocker). | The pilot site is reachable over HTTPS, health checks pass, and a card email from the school address reaches an inbox, not spam. |

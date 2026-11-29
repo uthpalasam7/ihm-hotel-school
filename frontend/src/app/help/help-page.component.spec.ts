@@ -76,4 +76,27 @@ describe('HelpPageComponent', () => {
     expect(chips).toContain('Mark absent and submit');
     expect(panel?.querySelector('.good-to-know h3')?.textContent).toBe('Good to know');
   });
+
+  it('shows administrators their front-desk guides first, with the new-student route', async () => {
+    const fixture = await setup(['ADMIN']);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('#quick-path-title')?.textContent).toBe('A new student in 3 steps');
+    const steps = [...element.querySelectorAll('.quick-path li strong')].map((item) => item.textContent?.trim());
+    expect(steps).toEqual(['Register the student', 'Enroll them in a batch', 'Give them their card']);
+    const groups = [...element.querySelectorAll('.group-heading h2')].map((item) => item.textContent?.trim());
+    expect(groups).toEqual([
+      'Setting up a new batch', 'Students and enrollment', 'Classes and attendance', 'Staff accounts',
+      'Fixing common problems', 'Taking attendance', 'When something goes wrong', 'Checking attendance',
+    ]);
+    expect(element.querySelector('[data-topic="setup-checklist"]')).toBeTruthy();
+  });
+
+  it('never shows administrator guides to a lecturer', async () => {
+    const fixture = await setup(['LECTURER']);
+    const element = fixture.nativeElement as HTMLElement;
+    const adminOnly = HELP_GUIDES.filter((guide) => !guide.roles.includes('LECTURER')).map((guide) => guide.id);
+    expect(adminOnly.length).toBeGreaterThan(0);
+    for (const id of adminOnly) expect(element.querySelector(`[data-topic="${id}"]`)).toBeNull();
+    expect(element.querySelector('#quick-path-title')?.textContent).toBe('Your class in 3 steps');
+  });
 });

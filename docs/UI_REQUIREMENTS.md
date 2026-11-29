@@ -718,4 +718,7 @@ Screens link to the relevant guide where staff are likely to need it: the
 attendance sheet ("How to take attendance") and the card scanner ("Scanning
 problems?"). Help never shows fee amounts. Content lives in
 `frontend/src/app/help/help-content.ts` and must be updated when a referenced
-label changes. Administrator guides follow in Pilot P.2.
+label changes. Pilot P.2 adds administrator guides, shown only to `ADMIN` and
+`SUPER_ADMIN` users ahead of the attendance guides, with "A new student in 3
+steps" as their top route. Each role sees the first route in `HELP_QUICK_PATHS`
+that matches it.
