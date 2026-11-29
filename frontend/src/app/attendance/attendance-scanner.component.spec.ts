@@ -4,6 +4,7 @@ import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { AttendanceScannerComponent } from './attendance-scanner.component';
 import { AttendanceService } from './attendance.service';
+import { ScanFeedbackService } from './scan-feedback.service';
 
 const camera = vi.hoisted(() => ({ decode: vi.fn(), stop: vi.fn() }));
 vi.mock('@zxing/browser', () => ({ BrowserQRCodeReader: class { decodeFromConstraints = camera.decode; } }));
@@ -115,5 +116,43 @@ describe('AttendanceScannerComponent', () => {
     await component.startCamera(); fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Camera permission was denied');
     expect(component.cameraRunning()).toBe(false);
+  });
+
+  it('plays a distinct cue for a save, a repeat and a problem', async () => {
+    const feedback = TestBed.inject(ScanFeedbackService);
+    const play = vi.spyOn(feedback, 'play').mockImplementation(() => undefined);
+    await component.chooseMode('USB_SCANNER');
+
+    component.usbToken.setValue(token); component.submitUsb();
+    expect(play).toHaveBeenLastCalledWith('saved');
+
+    component.next();
+    api.scan.mockReturnValue(of({ ...saved, result: 'ALREADY_MARKED' }));
+    component.usbToken.setValue(token); component.submitUsb();
+    expect(play).toHaveBeenLastCalledWith('already-marked');
+
+    component.next();
+    api.scan.mockReturnValue(throwError(() => ({ status: 404 })));
+    component.usbToken.setValue(token); component.submitUsb();
+    expect(play).toHaveBeenLastCalledWith('problem');
+
+    component.next();
+    component.usbToken.setValue('not-a-card'); component.submitUsb();
+    expect(play).toHaveBeenLastCalledWith('problem');
+    expect(play).toHaveBeenCalledTimes(4);
+  });
+
+  it('lets staff turn the sound off for the scanner', () => {
+    localStorage.removeItem('ihm.scanSound');
+    const feedback = TestBed.inject(ScanFeedbackService);
+    feedback.soundOn.set(true);
+    vi.spyOn(feedback, 'play').mockImplementation(() => undefined);
+    const button = fixture.nativeElement.querySelector('.sound-toggle') as HTMLButtonElement;
+    expect(button.textContent?.trim()).toBe('Sound on');
+    button.click(); fixture.detectChanges();
+    expect(button.textContent?.trim()).toBe('Sound off');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(localStorage.getItem('ihm.scanSound')).toBe('off');
+    localStorage.removeItem('ihm.scanSound');
   });
 });

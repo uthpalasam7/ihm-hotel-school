@@ -1,6 +1,11 @@
 <section class="scanner" aria-label="Scan student cards">
   <div class="scanner-heading"><div><h2>Scan student cards</h2><p>Scan cards for this class only. Check each student before scanning the next card.</p></div>
-    <button mat-button type="button" (click)="dismiss()">Close scanner</button></div>
+    <div class="scanner-tools">
+      <button mat-button type="button" class="sound-toggle" [attr.aria-pressed]="feedback.soundOn()" (click)="feedback.toggleSound()">
+        {{ feedback.soundOn() ? 'Sound on' : 'Sound off' }}
+      </button>
+      <button mat-button type="button" (click)="dismiss()">Close scanner</button>
+    </div></div>
   <div class="mode-actions" role="group" aria-label="Scan method">
     <button mat-stroked-button type="button" [attr.aria-pressed]="mode() === 'CAMERA'" [disabled]="working() || canRetry()" (click)="chooseMode('CAMERA')">Phone camera</button>
     <button mat-stroked-button type="button" [attr.aria-pressed]="mode() === 'USB_SCANNER'" [disabled]="working() || canRetry()" (click)="chooseMode('USB_SCANNER')">USB scanner</button>

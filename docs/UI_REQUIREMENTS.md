@@ -722,3 +722,15 @@ label changes. Pilot P.2 adds administrator guides, shown only to `ADMIN` and
 `SUPER_ADMIN` users ahead of the attendance guides, with "A new student in 3
 steps" as their top route. Each role sees the first route in `HELP_QUICK_PATHS`
 that matches it.
+
+## 19. Scan feedback
+
+After each card scan the scanner plays a short generated tone and vibrates
+(decision 31): a rising two-note chirp when the mark is saved, one soft note when
+the student was already marked, and a low buzz when there is a problem (card not
+readable, not valid for this class, class closed, or save not confirmed).
+Vibration works on Android; iPhones ignore it. A **Sound on / Sound off** button
+in the scanner turns the tones off on that device; vibration continues. Audio is
+unlocked by the tap that starts scanning, because phones block sound until the
+user taps.
+

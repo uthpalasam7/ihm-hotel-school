@@ -264,6 +264,9 @@ Implemented:
   (Pilot P.2, [report](docs/PILOT_P2_ADMIN_GUIDANCE.md))
 - Light and dark themes that follow the device setting, with a sun/moon switch in
   the header (decision 31)
+- Card scanning gives a beep and vibration: a rising chirp when saved, a soft note
+  when already marked, a low buzz for a problem; staff can turn sound off in the
+  scanner
 
 Not implemented yet:
 

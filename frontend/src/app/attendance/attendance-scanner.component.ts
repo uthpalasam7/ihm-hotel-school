@@ -10,6 +10,7 @@ import type { IScannerControls } from '@zxing/browser';
 import { AttendancePhotoComponent } from './attendance-photo.component';
 import { AttendanceScanResult, ScanCaptureMethod } from './attendance.models';
 import { AttendanceService } from './attendance.service';
+import { ScanFeedbackService } from './scan-feedback.service';
 
 @Component({
   selector: 'app-attendance-scanner',
@@ -27,6 +28,7 @@ export class AttendanceScannerComponent implements OnDestroy {
   @ViewChild('usbInput') usbInput?: ElementRef<HTMLInputElement>;
 
   private readonly api = inject(AttendanceService);
+  readonly feedback = inject(ScanFeedbackService);
   private controls?: IScannerControls;
   private pendingToken: string | null = null;
   private destroyed = false;
@@ -41,6 +43,7 @@ export class AttendanceScannerComponent implements OnDestroy {
 
   async chooseMode(mode: ScanCaptureMethod): Promise<void> {
     if (this.working()) return;
+    this.feedback.prepare();
     this.stopCamera();
     this.mode.set(mode); this.clearResult();
     if (mode === 'CAMERA') await this.startCamera();
@@ -49,6 +52,7 @@ export class AttendanceScannerComponent implements OnDestroy {
 
   async startCamera(): Promise<void> {
     if (this.destroyed || this.working() || this.cameraRunning() || this.result()) return;
+    this.feedback.prepare();
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       this.error.set('Camera scanning needs HTTPS or localhost and a supported browser. Use USB scanning or manual marking.');
       return;
@@ -92,6 +96,7 @@ export class AttendanceScannerComponent implements OnDestroy {
 
   submitUsb(): void {
     if (this.working() || this.result() || this.canRetry()) return;
+    this.feedback.prepare();
     const token = this.usbToken.value.trim();
     this.usbToken.setValue('');
     this.send(token, 'USB_SCANNER');
@@ -121,6 +126,7 @@ export class AttendanceScannerComponent implements OnDestroy {
     if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
       this.pendingToken = null;
       this.error.set('Card could not be read for this class. Try scanning again or mark attendance manually.');
+      this.feedback.play('problem');
       return;
     }
     this.pendingToken = token;
@@ -129,12 +135,14 @@ export class AttendanceScannerComponent implements OnDestroy {
       next: response => {
         if (this.destroyed) return;
         this.pendingToken = null; this.result.set(response); this.saved.emit();
+        this.feedback.play(response.result === 'SAVED' ? 'saved' : 'already-marked');
       },
       error: (error: HttpErrorResponse) => {
         if (this.destroyed) return;
         if (error.status === 401 || error.status === 403) {
           this.stopCamera(); this.clearResult(); this.accessLost.emit(); return;
         }
+        this.feedback.play('problem');
         if (error.status === 0 || error.status >= 500) {
           this.canRetry.set(true);
           this.error.set('Could not confirm whether attendance was saved. Retry this card; a saved mark will be shown without being changed.');

@@ -18,3 +18,6 @@ video { width: min(100%, 32rem); aspect-ratio: 4 / 3; object-fit: cover; border-
 .student div { display: grid; gap: .15rem; }
 .overdue { color: var(--ihm-amber-text); font-weight: 600; }
 @media (max-width: 600px) { .scanner-heading { flex-direction: column; } .usb-entry button { width: 100%; } .student { align-items: flex-start; } }
+
+.scanner-tools { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.sound-toggle[aria-pressed='false'] { color: var(--ihm-text-muted); }

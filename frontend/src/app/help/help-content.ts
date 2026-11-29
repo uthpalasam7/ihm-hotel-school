@@ -351,6 +351,7 @@ export const HELP_GUIDES: HelpGuide[] = [
       'When everyone has scanned, tap “Close scanner”. Then submit attendance.',
     ],
     notes: [
+      'Listen for the beep: a rising chirp means saved, one soft note means already marked, and a low buzz means look at the screen. Turn it off with “Sound on” in the scanner.',
       'Cards can be scanned only on the day of the class.',
       'If a student is already marked, the scan shows “Already marked” and does not change the mark.',
       'A student who does not scan is not marked automatically. You decide at submission.',
