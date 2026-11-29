@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenav, MatSidenavContent, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { BranchService } from '../branches/branch.service';
 import { ActiveBranchService } from '../core/auth/active-branch.service';
@@ -25,7 +25,6 @@ interface NavigationItem {
     MatSidenavModule,
     MatToolbarModule,
     RouterLink,
-    RouterLinkActive,
     RouterOutlet,
   ],
   templateUrl: './shell.component.html',
@@ -69,6 +68,9 @@ export class ShellComponent implements OnInit {
     { label: 'Class sessions', path: '/sessions', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
     { label: 'Attendance', path: '/attendance', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
   ];
+  /** The current page path, without query string or fragment. */
+  private readonly currentPath = signal(this.pathOf(this.router.url));
+
   protected visibleNavigation(): NavigationItem[] {
     return this.navigationItems.filter((item) => this.authService.hasAnyRole(item.roles));
   }
@@ -109,19 +111,37 @@ export class ShellComponent implements OnInit {
    * Start each new page at the top; query-only changes (filters, tabs) keep their place.
    */
   private scrollToTopOnPageChange(): void {
-    let previousPath = this.router.url.split(/[?#]/)[0];
+    let previousPath = this.pathOf(this.router.url);
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((event) => {
-        const path = event.urlAfterRedirects.split(/[?#]/)[0];
+        const path = this.pathOf(event.urlAfterRedirects);
+        this.currentPath.set(path);
         if (path !== previousPath) {
           this.content().scrollTo({ top: 0 });
         }
         previousPath = path;
       });
+  }
+
+  /**
+   * Which menu item matches the current page. An attendance sheet lives under its class
+   * session's address (/sessions/:id/attendance) but belongs to the Attendance section.
+   */
+  protected isActive(item: NavigationItem): boolean {
+    const path = this.currentPath();
+    if (item.path === '/') return path === '/';
+    const onAttendanceSheet = /^\/sessions\/[^/]+\/attendance(\/|$)/.test(path);
+    if (item.path === '/attendance' && onAttendanceSheet) return true;
+    if (item.path === '/sessions' && onAttendanceSheet) return false;
+    return path === item.path || path.startsWith(`${item.path}/`);
+  }
+
+  private pathOf(url: string): string {
+    return url.split(/[?#]/)[0] || '/';
   }
 
   private configureBranches(): void {

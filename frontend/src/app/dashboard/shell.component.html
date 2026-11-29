@@ -21,8 +21,8 @@
         @for (item of visibleNavigation(); track item.label) {
           <a
             [routerLink]="item.path"
-            routerLinkActive="is-active"
-            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+            [class.is-active]="isActive(item)"
+            [attr.aria-current]="isActive(item) ? 'page' : null"
             (click)="closeNavigation(drawer)"
           >
             {{ item.label }}

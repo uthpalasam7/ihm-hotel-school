@@ -345,4 +345,52 @@ describe('ShellComponent', () => {
     const labels = [...fixture.nativeElement.querySelectorAll('.sidebar nav a')].map((link: Element) => link.textContent?.trim());
     expect(labels).toEqual(['Dashboard', 'Branches', 'Users', 'Courses', 'Batches', 'Students', 'Enrollments', 'Class sessions', 'Attendance']);
   });
+
+  it('highlights Attendance, not Class sessions, on an attendance sheet', async () => {
+    @Component({ template: '' })
+    class BlankPage {}
+    const lecturer: CurrentUser = {
+      id: 17,
+      username: 'lecturer',
+      fullName: 'Lecturer User',
+      status: 'ACTIVE',
+      passwordChangeRequired: false,
+      roles: ['LECTURER'],
+      branches: [{ id: 1, code: 'IHM-MAIN', name: 'IHM Hotel School' }],
+    };
+    await TestBed.configureTestingModule({
+      imports: [ShellComponent],
+      providers: [
+        provideRouter([
+          { path: 'sessions', component: BlankPage },
+          { path: 'sessions/:id/attendance', component: BlankPage },
+          { path: 'attendance', component: BlankPage },
+        ]),
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: signal(lecturer).asReadonly(),
+            hasAnyRole: (roles: string[]) => lecturer.roles.some((role) => roles.includes(role)),
+            logout: () => undefined,
+          },
+        },
+        { provide: BranchService, useValue: { changed$: EMPTY, list: () => of({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 }) } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ShellComponent);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    const activeLabels = async (url: string) => {
+      await router.navigateByUrl(url);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      return [...fixture.nativeElement.querySelectorAll('.sidebar nav a.is-active')].map((link: Element) => link.textContent?.trim());
+    };
+
+    expect(await activeLabels('/sessions/78/attendance')).toEqual(['Attendance']);
+    expect(fixture.nativeElement.querySelector('.sidebar nav a[aria-current="page"]')?.textContent?.trim()).toBe('Attendance');
+    expect(await activeLabels('/sessions?view=list')).toEqual(['Class sessions']);
+    expect(await activeLabels('/attendance?view=late')).toEqual(['Attendance']);
+  });
 });
