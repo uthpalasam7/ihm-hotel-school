@@ -1,6 +1,6 @@
 # Phase 8.7 — Attendance acceptance
 
-Status: implemented on 28 November 2026, awaiting user acceptance. Not committed.
+Status: implemented on 28 November 2026 and accepted by the user on 29 November 2026.
 
 ## What changed
 
@@ -140,3 +140,19 @@ nullable-parameter checks: open-ended date ranges use fixed bounds.
   `GET /enrollments/{id}/attendance-summary` remain unimplemented.
 - PDF and Excel export and the full attendance report catalogue remain Phase 12 work.
 - Pilot guidance (decision 27: in-app Help, enrollment and lecturer guides) is still planned work.
+
+## Acceptance (29 November 2026)
+
+The user completed a full walkthrough of every implemented feature with each role
+(super administrator, administrator, lecturer) and accepted Phase 8. Walkthrough
+feedback was fixed and committed separately:
+
+- `7b9affc`: branch picker refreshes after branch changes; clearer empty Users
+  list; super admin "Home branch" label (decision 29)
+- `b0df038`: side menu and header stay fixed; only page content scrolls
+- `4e7093b`: batch filters open as a searchable dropdown; session details scroll
+  into view and back
+- `b578dba`: side menu order matches UI_REQUIREMENTS §4
+- `2314ed9`: Attendance is highlighted in the menu on attendance sheets
+- `4a6db7c`: Class sessions shows each held class's attendance state
+

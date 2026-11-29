@@ -177,7 +177,7 @@ Student photos are stored outside the public frontend through a replaceable
 backend storage abstraction. Local development uses `backend/data/student-photos`
 by default; include this directory in local backup procedures.
 
-## Implemented Scope: Through Phase 8.6 Attendance and QR Scan UI
+## Implemented Scope: Through Phase 8 Attendance and QR Scanning
 
 Implemented:
 
@@ -255,14 +255,13 @@ Implemented:
 - Attendance overview for administrators and assigned lecturers: held sessions awaiting
   submission, absent and late marks, and batch/student attendance percentages with
   the Excused and cancelled-session rule stated on screen
-  ([8.7 report](docs/PHASE8_7_ATTENDANCE_ACCEPTANCE.md))
+  ([8.7 report](docs/PHASE8_7_ATTENDANCE_ACCEPTANCE.md)); Phase 8 accepted on 29 November 2026
 
 Not implemented yet:
 
 - Phase 6 school email validation completed on 3 November 2026 following user-confirmed inbox receipt
 - Phase 6 physical card and scanner validation (6.R1) closed on 28 November 2026 at the user's request
 - See [the Phase 6 rollout checklist](docs/PHASE6_ROLLOUT_CHECKLIST.md) for the recorded evidence and the regression checks to keep
-- Phase 8.7 user acceptance (implemented 28 November 2026; awaiting sign-off)
 - Payment, report, and audit-view workflows
 - Future work is divided into bounded numbered tasks in the
   [implementation plan](docs/IMPLEMENTATION_PLAN.md); start with the first

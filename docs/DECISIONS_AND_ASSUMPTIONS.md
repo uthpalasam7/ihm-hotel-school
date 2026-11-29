@@ -59,6 +59,23 @@
     for changes to that account. The Users list still shows only users assigned to
     the selected branch, and its empty state names that branch and reminds a super
     administrator that they keep access to it.
+30. Pilot before Phases 9–15 (29 November 2026): after Phase 8 acceptance, the
+    system will be piloted with the school's next new batch, mainly for
+    attendance. The project owner starts as administrator and hands day-to-day
+    administration to the school receptionist (an `ADMIN` account, not
+    `SUPER_ADMIN`) a few days later, so the pilot needs in-app Help for both
+    lecturers and administrators.
+    Overdue warnings stay as built: payments are not recorded until Phase 10, so
+    every unpaid charge will show as overdue, and the owner accepts this.
+    Hosting will be a rented cloud server. One school domain will serve both a
+    planned public landing page (the main address) and this application on a
+    subdomain (for example `app.<school-domain>`); the domain is not chosen yet.
+    Card and later receipt emails will be sent from an address on that domain
+    (for example `noreply@<school-domain>`), with SPF, DKIM and DMARC records set
+    so they are not marked as spam.
+    Only the deployment work the pilot needs (packaging, backups and restore,
+    HTTPS) is brought forward from Phase 15; see the Pilot Track in the
+    implementation plan. Paper attendance runs alongside for the first weeks.
 
 ## Technical Decisions
 

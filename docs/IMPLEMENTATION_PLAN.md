@@ -242,7 +242,8 @@ Implement:
 
 ## Phase 8 — Attendance and QR Scanning
 
-Status: Phase 8.7 implemented on 28 November 2026 and awaiting user acceptance;
+Status: Complete. Phase 8.7 was implemented on 28 November 2026 and accepted by the
+user on 29 November 2026 after a full-system walkthrough;
 see [the 8.7 report](PHASE8_7_ATTENDANCE_ACCEPTANCE.md). It adds the Attendance
 overview (incomplete sheets, absent and late marks, batch attendance percentages)
 with no migration. Phase 8.6 was accepted by the user on 4 November 2026. V16 adds attendance persistence
@@ -308,10 +309,29 @@ See decision 27 in [Decisions and Assumptions](DECISIONS_AND_ASSUMPTIONS.md).
 | 8.4 — Warnings and summaries | Add overdue warning with lecturer-safe total and operational attendance summaries. | Overdue never blocks marking; restricted finance remains hidden. |
 | 8.5 — QR scan API | Resolve active card tokens within a selected session; validate card, enrollment, branch, assignment, and duplicate/retry behavior. | Revoked/wrong-batch/unauthorized scans fail safely; successful scans save once with actor and time. |
 | 8.6 — QR scan UI — COMPLETE (4 November 2026) | Add staff phone-camera and USB 2D scanner input, identity display, save feedback, and manual/paper fallback. | Real device checks show success only after server save; denied camera/network failure has a usable fallback. |
-| 8.7 — Attendance acceptance — IMPLEMENTED (28 November 2026, awaiting acceptance) | Add attendance percentages, absent/late/incomplete-sheet views, and the full manual-plus-scan workflow tests. | Cancelled/excused calculations are stated clearly; Phase 8 acceptance criteria pass. |
+| 8.7 — Attendance acceptance — COMPLETE (accepted 29 November 2026) | Add attendance percentages, absent/late/incomplete-sheet views, and the full manual-plus-scan workflow tests. | Cancelled/excused calculations are stated clearly; Phase 8 acceptance criteria pass. |
 
 The broader exportable attendance report catalogue belongs to Phase 12; Phase 8
 provides the operational views needed to complete attendance safely.
+
+## Pilot Track — Attendance pilot with a new batch
+
+Status: Planned (decision 30). Next: P.1. Phases 9–15 continue after the pilot
+starts; the pilot does not replace them.
+
+The project owner starts as administrator and hands daily administration to the
+school receptionist (`ADMIN` role) after a few days. Payments are not
+recorded yet, so unpaid charges show as overdue (accepted). Paper attendance runs
+alongside for the first weeks.
+
+| Sub-phase | Bounded task | Exit check |
+| --- | --- | --- |
+| P.1 — Lecturer guidance | Add a role-aware in-app Help page with the lecturer attendance guide: find a class, open its sheet, QR and manual marking, late/excused, submit, and what to do when the camera, scanner or network fails. Link it from the menu and attendance screens. | A lecturer can follow it without help; role and route tests pass. |
+| P.2 — Administrator guidance | Add administrator Help: a first-use setup checklist and step-by-step guides for daily tasks (register a student, enroll, print or email a card, add or change a class, check incomplete attendance, create a lecturer account, reset a password). | The receptionist can do these tasks from Help alone while the owner watches. |
+| P.3 — Production packaging | Bring forward 15.1: production Dockerfiles and compose stack, environment-variable guide, no secrets in the repo. | Images build and the full stack starts on a clean machine from the documented variables. |
+| P.4 — Backup and restore | Bring forward 15.2: scheduled database and card-file backups kept off the server, with a rehearsed restore. | A backup restores successfully into a clean environment. |
+| P.5 — Cloud server and HTTPS | Bring forward the needed part of 15.3: provision the cloud server, reverse proxy with HTTPS on the application subdomain, health check and log access. Set up the school-domain sender address (SMTP settings plus SPF, DKIM and DMARC DNS records). Needs the school domain (external blocker). | The pilot site is reachable over HTTPS, health checks pass, and a card email from the school address reaches an inbox, not spam. |
+| P.6 — Pilot launch | Create the pilot batch and lecturer accounts, print cards, brief lecturers, and run attendance alongside paper. Record findings. | Two weeks of attendance match the paper record; findings are logged. |
 
 ## Phase 9 — Discounts and Waivers
 
