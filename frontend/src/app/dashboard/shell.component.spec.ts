@@ -1,7 +1,8 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { MatSidenavContent } from '@angular/material/sidenav';
 import { EMPTY, Subject, of } from 'rxjs';
 import { vi } from 'vitest';
 import { BranchService } from '../branches/branch.service';
@@ -264,5 +265,50 @@ describe('ShellComponent', () => {
     expect(activeBranch.canSwitch()).toBe(true);
     expect(activeBranch.branches().map((branch) => branch.code)).toEqual(['IHM-MAIN', 'IHM-PRAC']);
     expect(activeBranch.activeBranch()?.code).toBe('IHM-MAIN');
+  });
+
+  it('starts each new page at the top of the content area but keeps the place on filter changes', async () => {
+    @Component({ template: '' })
+    class BlankPage {}
+    const admin: CurrentUser = {
+      id: 15,
+      username: 'admin',
+      fullName: 'Admin User',
+      status: 'ACTIVE',
+      passwordChangeRequired: false,
+      roles: ['ADMIN'],
+      branches: [{ id: 1, code: 'IHM-MAIN', name: 'IHM Hotel School' }],
+    };
+    const scrollTo = vi.spyOn(MatSidenavContent.prototype, 'scrollTo').mockImplementation(() => undefined);
+
+    await TestBed.configureTestingModule({
+      imports: [ShellComponent],
+      providers: [
+        provideRouter([{ path: 'enrollments', component: BlankPage }, { path: 'students', component: BlankPage }]),
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: signal(admin).asReadonly(),
+            hasAnyRole: (roles: string[]) => admin.roles.some((role) => roles.includes(role)),
+            logout: () => undefined,
+          },
+        },
+        { provide: BranchService, useValue: { changed$: EMPTY, listAllActive: () => of([]) } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ShellComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/enrollments');
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    await router.navigateByUrl('/enrollments?page=2');
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    await router.navigateByUrl('/students');
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0 });
+    scrollTo.mockRestore();
   });
 });

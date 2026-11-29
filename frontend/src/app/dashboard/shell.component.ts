@@ -1,12 +1,12 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
+import { MatSidenav, MatSidenavContent, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { map } from 'rxjs';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { BranchService } from '../branches/branch.service';
 import { ActiveBranchService } from '../core/auth/active-branch.service';
 import { AuthService } from '../core/auth/auth.service';
@@ -38,6 +38,7 @@ export class ShellComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly content = viewChild.required(MatSidenavContent);
 
   protected readonly user = this.authService.currentUser;
   protected readonly activeBranch = this.activeBranchService.activeBranch;
@@ -77,6 +78,7 @@ export class ShellComponent implements OnInit {
     this.branchService.changed$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.configureBranches());
+    this.scrollToTopOnPageChange();
   }
 
   protected branchLabel(): string {
@@ -99,6 +101,26 @@ export class ShellComponent implements OnInit {
   protected logout(): void {
     this.authService.logout();
     this.router.navigateByUrl('/login');
+  }
+
+  /**
+   * The content area, not the window, scrolls, so the router cannot reset it.
+   * Start each new page at the top; query-only changes (filters, tabs) keep their place.
+   */
+  private scrollToTopOnPageChange(): void {
+    let previousPath = this.router.url.split(/[?#]/)[0];
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((event) => {
+        const path = event.urlAfterRedirects.split(/[?#]/)[0];
+        if (path !== previousPath) {
+          this.content().scrollTo({ top: 0 });
+        }
+        previousPath = path;
+      });
   }
 
   private configureBranches(): void {

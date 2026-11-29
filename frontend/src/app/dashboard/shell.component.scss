@@ -1,11 +1,18 @@
 :host {
   display: block;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
 }
 
+// The shell is exactly one screen tall. Only the content area scrolls, so the
+// side menu and the header stay in place on long pages.
 .app-shell {
   background: var(--ihm-page);
-  min-height: 100vh;
+  height: 100%;
+}
+
+.app-content {
+  overscroll-behavior: contain;
 }
 
 .sidebar {
@@ -247,7 +254,6 @@ nav a.is-active {
 }
 
 .workspace {
-  min-height: calc(100vh - 4.5rem);
   padding: clamp(1rem, 3vw, 2rem);
 }
 

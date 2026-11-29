@@ -33,11 +33,12 @@ Desktop:
 - Header with active branch, user, and logout controls
 - Main content area
 - Breadcrumbs where useful
+- The sidebar and header stay in place; only the main content area scrolls, and a new page opens at the top
 
 Mobile:
 
 - Collapsible navigation drawer
-- Compact header
+- Compact header that stays at the top while the page scrolls
 - Touch-friendly controls
 - Tables converted to cards or horizontal scroll where needed
 
