@@ -708,9 +708,12 @@ retains horizontal scrolling on narrow screens to preserve column alignment.
 
 ## 18. Help
 
-Pilot P.1 adds a Help page (`/help`) for every role, last in the side menu. Guides
-are grouped by task, open on tap, and use numbered steps with the exact on-screen
-labels. A link with `?topic=<id>` opens that guide and scrolls it into view.
+Pilot P.1 adds a Help page (`/help`) for every role, last in the side menu. It
+opens with a three-step class-day route (find, mark, submit) linking to the
+guides. Guides are grouped by task with a one-line description, open on tap, and
+show numbered steps as a joined trail. On-screen labels written in curly quotes
+appear as button-like chips; tips sit in a "Good to know" box; problems use an
+amber edge with the fix below. Keep guide text to about 68 characters per line. A link with `?topic=<id>` opens that guide and scrolls it into view.
 Screens link to the relevant guide where staff are likely to need it: the
 attendance sheet ("How to take attendance") and the card scanner ("Scanning
 problems?"). Help never shows fee amounts. Content lives in

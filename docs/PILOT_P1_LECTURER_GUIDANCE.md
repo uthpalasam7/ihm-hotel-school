@@ -19,6 +19,19 @@ Guides, in workflow order:
   class, save not confirmed, no internet); "Payment overdue" on a student
 - **Checking attendance:** See attendance percentages
 
+Design (revised the same day after owner feedback that the first version was
+a dense wall of text):
+
+- **Your class in 3 steps** at the top, on the side menu's charcoal with gold
+  numbers: Find your class, Mark your students (Scan cards or Mark by hand),
+  Submit attendance. Each opens its guide and scrolls to it once it has opened.
+- Steps are a numbered trail joined by a thin gold line.
+- On-screen labels written in “curly quotes” in `help-content.ts` are shown as
+  small outlined chips that look like the buttons they name (`HelpTextPipe`).
+- Tips sit in a tinted **Good to know** box; problems use an amber edge with the
+  fix underneath; each group has a one-line description; guide text is kept to
+  about 68 characters per line.
+
 Each topic opens on tap. A link such as `/help?topic=attendance-problems` opens
 that topic and scrolls to it. Contextual links:
 
@@ -32,6 +45,7 @@ information only, never a reason to stop marking (AGENTS.md lecturer rules).
 
 - `frontend/src/app/help/help-content.ts` (new): guide content and role list
 - `frontend/src/app/help/help-page.component.{ts,html,scss,spec.ts}` (new)
+- `frontend/src/app/help/help-text.pipe.{ts,spec.ts}` (new): label chips
 - `frontend/src/app/app.routes.ts`: `/help` for all three roles
 - `frontend/src/app/dashboard/shell.component.ts`: Help menu item (last)
 - `frontend/src/app/attendance/attendance-sheet.component.html`: Help link
@@ -44,8 +58,8 @@ No backend change, migration or dependency change.
 
 ## Verification (29 November 2026)
 
-- Frontend: 232 tests passed, no unhandled errors, exit code 0
-  (`npm test -- --watch=false`), including 3 new Help tests.
+- Frontend: 236 tests passed, no unhandled errors, exit code 0
+  (`npm test -- --watch=false`), including 7 new Help tests (page and label pipe).
 - Production build passed; the existing initial-bundle warning is unchanged
   (the Help page is lazy-loaded).
 - Live check in the local app: the page lists all nine guides in three groups;

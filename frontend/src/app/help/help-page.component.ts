@@ -4,16 +4,18 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { PageHeaderComponent } from '../shared/page-header.component';
-import { HELP_GUIDES, HelpGuide } from './help-content';
+import { HELP_GROUP_DESCRIPTIONS, HELP_GUIDES, HELP_QUICK_PATH, HelpGuide } from './help-content';
+import { HelpTextPipe } from './help-text.pipe';
 
 interface HelpGroup {
   name: string;
+  description: string;
   guides: HelpGuide[];
 }
 
 @Component({
   selector: 'app-help-page',
-  imports: [MatCardModule, MatExpansionModule, PageHeaderComponent],
+  imports: [MatCardModule, MatExpansionModule, PageHeaderComponent, HelpTextPipe],
   templateUrl: './help-page.component.html',
   styleUrl: './help-page.component.scss',
 })
@@ -31,19 +33,53 @@ export class HelpPageComponent {
     for (const guide of HELP_GUIDES.filter((item) => this.auth.hasAnyRole(item.roles))) {
       const group = groups.find((item) => item.name === guide.group);
       if (group) group.guides.push(guide);
-      else groups.push({ name: guide.group, guides: [guide] });
+      else groups.push({ name: guide.group, description: HELP_GROUP_DESCRIPTIONS[guide.group] ?? '', guides: [guide] });
     }
     return groups;
   });
 
+  /** The class-day route at the top; shown only when its guides are available to this user. */
+  readonly quickPath = computed(() => {
+    const available = new Set(this.groups().flatMap((group) => group.guides.map((guide) => guide.id)));
+    return HELP_QUICK_PATH.every((step) => step.topics.every((topic) => available.has(topic.id))) ? HELP_QUICK_PATH : [];
+  });
+
   constructor() {
     const topic = this.openTopic();
-    if (topic) {
-      afterNextRender(() => {
-        const panel = [...(this.host.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-topic]')]
-          .find((item) => item.dataset['topic'] === topic);
-        panel?.scrollIntoView?.({ block: 'start' });
-      }, { injector: this.injector });
+    if (topic) this.revealTopic(topic, false);
+  }
+
+  /** A guide opened from the quick path, scrolled to once it has finished opening. */
+  private pendingScroll: string | null = null;
+
+  /** Opens a guide from the quick path and brings it into view. */
+  showTopic(topic: string): void {
+    if (this.panel(topic)?.classList.contains('mat-expanded')) {
+      this.scrollTo(topic, true);
+      return;
     }
+    this.pendingScroll = topic;
+    this.openTopic.set(topic);
+  }
+
+  /** Called when a panel finishes opening; scrolling earlier is lost while it grows. */
+  guideOpened(topic: string): void {
+    if (this.pendingScroll !== topic) return;
+    this.pendingScroll = null;
+    this.scrollTo(topic, true);
+  }
+
+  private revealTopic(topic: string, animate: boolean): void {
+    afterNextRender(() => this.scrollTo(topic, animate), { injector: this.injector });
+  }
+
+  private scrollTo(topic: string, animate: boolean): void {
+    const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.panel(topic)?.scrollIntoView?.({ block: 'start', behavior: animate && !reduceMotion ? 'smooth' : 'auto' });
+  }
+
+  private panel(topic: string): HTMLElement | undefined {
+    return [...(this.host.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-topic]')]
+      .find((item) => item.dataset['topic'] === topic);
   }
 }

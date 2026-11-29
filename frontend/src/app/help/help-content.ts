@@ -25,6 +25,29 @@ export interface HelpGuide {
 
 const ALL: HelpRole[] = ['SUPER_ADMIN', 'ADMIN', 'LECTURER'];
 
+/** One-line descriptions shown under each group heading. */
+export const HELP_GROUP_DESCRIPTIONS: Record<string, string> = {
+  'Taking attendance': 'Everything from opening your class to submitting it.',
+  'When something goes wrong': 'Quick fixes for the camera, cards and connection.',
+  'Checking attendance': 'See how often your students attend.',
+};
+
+export interface HelpQuickStep {
+  title: string;
+  /** Guides that explain this step; more than one means "either way". */
+  topics: { id: string; label: string }[];
+}
+
+/** The class-day route shown at the top of Help. */
+export const HELP_QUICK_PATH: HelpQuickStep[] = [
+  { title: 'Find your class', topics: [{ id: 'find-class', label: 'Show me how' }] },
+  {
+    title: 'Mark your students',
+    topics: [{ id: 'scan-cards', label: 'Scan cards' }, { id: 'mark-by-hand', label: 'Mark by hand' }],
+  },
+  { title: 'Submit attendance', topics: [{ id: 'submit-attendance', label: 'Show me how' }] },
+];
+
 export const HELP_GUIDES: HelpGuide[] = [
   {
     id: 'first-sign-in',

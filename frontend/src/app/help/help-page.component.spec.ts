@@ -26,7 +26,7 @@ describe('HelpPageComponent', () => {
   it('gives a lecturer the attendance guides in workflow order, grouped by task', async () => {
     const fixture = await setup(['LECTURER']);
     const element = fixture.nativeElement as HTMLElement;
-    const groups = [...element.querySelectorAll('.group-title')].map((item) => item.textContent?.trim());
+    const groups = [...element.querySelectorAll('.group-heading h2')].map((item) => item.textContent?.trim());
     expect(groups).toEqual(['Taking attendance', 'When something goes wrong', 'Checking attendance']);
     const titles = [...element.querySelectorAll('mat-panel-title')].map((item) => item.textContent?.trim());
     expect(titles.slice(0, 6)).toEqual([
@@ -54,5 +54,26 @@ describe('HelpPageComponent', () => {
     expect(new Set(ids).size).toBe(ids.length);
     const text = JSON.stringify(HELP_GUIDES);
     expect(text).not.toMatch(/LKR|\d+\.\d{2}/);
+  });
+
+  it('shows the class-day route and opens a guide from it', async () => {
+    const fixture = await setup(['LECTURER']);
+    const element = fixture.nativeElement as HTMLElement;
+    const steps = [...element.querySelectorAll('.quick-path li strong')].map((item) => item.textContent?.trim());
+    expect(steps).toEqual(['Find your class', 'Mark your students', 'Submit attendance']);
+    const scan = [...element.querySelectorAll<HTMLButtonElement>('.quick-path button')].find((button) => button.textContent?.trim() === 'Scan cards');
+    scan?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.openTopic()).toBe('scan-cards');
+    expect(element.querySelector('[data-topic="scan-cards"]')?.classList).toContain('mat-expanded');
+  });
+
+  it('shows on-screen labels as chips inside the steps', async () => {
+    const fixture = await setup(['LECTURER'], { topic: 'submit-attendance' });
+    const panel = (fixture.nativeElement as HTMLElement).querySelector('[data-topic="submit-attendance"]');
+    const chips = [...(panel?.querySelectorAll('.step-trail .ui-label') ?? [])].map((item) => item.textContent);
+    expect(chips).toContain('Submit attendance');
+    expect(chips).toContain('Mark absent and submit');
+    expect(panel?.querySelector('.good-to-know h3')?.textContent).toBe('Good to know');
   });
 });

@@ -1,42 +1,84 @@
 <section class="help-page">
-  <app-page-header eyebrow="Support" title="Help" subtitle="Step-by-step guides for your daily work. Tap a topic to open it." />
+  <app-page-header eyebrow="Support" title="Help" subtitle="Short guides for your daily work. Tap a topic to open it." />
 
-  @for (group of groups(); track group.name) {
-    <h2 class="group-title">{{ group.name }}</h2>
-    <mat-accordion class="help-guides" multi>
-      @for (guide of group.guides; track guide.id) {
-        <mat-expansion-panel [attr.data-topic]="guide.id" [expanded]="openTopic() === guide.id">
-          <mat-expansion-panel-header>
-            <mat-panel-title>{{ guide.title }}</mat-panel-title>
-            <mat-panel-description>{{ guide.summary }}</mat-panel-description>
-          </mat-expansion-panel-header>
-
-          @if (guide.steps?.length) {
-            <ol class="steps">
-              @for (step of guide.steps; track $index) { <li>{{ step }}</li> }
-            </ol>
-          }
-          @if (guide.fixes?.length) {
-            <dl class="fixes">
-              @for (item of guide.fixes; track $index) {
-                <div><dt>{{ item.problem }}</dt><dd>{{ item.fix }}</dd></div>
+  @if (quickPath().length) {
+    <section class="quick-path" aria-labelledby="quick-path-title">
+      <h2 id="quick-path-title">Your class in 3 steps</h2>
+      <ol>
+        @for (step of quickPath(); track step.title) {
+          <li>
+            <span class="quick-number" aria-hidden="true">{{ $index + 1 }}</span>
+            <strong>{{ step.title }}</strong>
+            <span class="quick-links">
+              @for (topic of step.topics; track topic.id) {
+                <button type="button" (click)="showTopic(topic.id)">{{ topic.label }}</button>
               }
-            </dl>
-          }
-          @if (guide.notes?.length) {
-            <ul class="notes">
-              @for (note of guide.notes; track $index) { <li>{{ note }}</li> }
-            </ul>
-          }
-        </mat-expansion-panel>
-      }
-    </mat-accordion>
+            </span>
+          </li>
+        }
+      </ol>
+    </section>
   }
 
-  <mat-card appearance="outlined" class="contact-card">
-    <mat-card-content>
-      <strong>Still stuck?</strong>
-      <p>Ask the school office or your administrator. Tell them the class, the student and the message you saw on screen.</p>
-    </mat-card-content>
-  </mat-card>
+  @for (group of groups(); track group.name) {
+    <section class="guide-group" [attr.aria-label]="group.name">
+      <header class="group-heading">
+        <h2>{{ group.name }}</h2>
+        @if (group.description) { <p>{{ group.description }}</p> }
+      </header>
+      <mat-accordion class="help-guides" multi>
+        @for (guide of group.guides; track guide.id) {
+          <mat-expansion-panel [attr.data-topic]="guide.id" [expanded]="openTopic() === guide.id" (afterExpand)="guideOpened(guide.id)">
+            <mat-expansion-panel-header>
+              <mat-panel-title>{{ guide.title }}</mat-panel-title>
+              <mat-panel-description>{{ guide.summary }}</mat-panel-description>
+            </mat-expansion-panel-header>
+
+            <div class="guide-body">
+              @if (guide.steps?.length) {
+                <ol class="step-trail">
+                  @for (step of guide.steps; track $index) {
+                    <li>
+                      @for (part of step | helpText; track $index) {<span [class.ui-label]="part.label">{{ part.text }}</span>}
+                    </li>
+                  }
+                </ol>
+              }
+              @if (guide.fixes?.length) {
+                <dl class="fixes">
+                  @for (item of guide.fixes; track $index) {
+                    <div class="fix">
+                      <dt>
+                        @for (part of item.problem | helpText; track $index) {<span [class.quoted]="part.label">{{ part.text }}</span>}
+                      </dt>
+                      <dd>
+                        @for (part of item.fix | helpText; track $index) {<span [class.ui-label]="part.label">{{ part.text }}</span>}
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              }
+              @if (guide.notes?.length) {
+                <aside class="good-to-know">
+                  <h3>Good to know</h3>
+                  <ul>
+                    @for (note of guide.notes; track $index) {
+                      <li>
+                        @for (part of note | helpText; track $index) {<span [class.ui-label]="part.label">{{ part.text }}</span>}
+                      </li>
+                    }
+                  </ul>
+                </aside>
+              }
+            </div>
+          </mat-expansion-panel>
+        }
+      </mat-accordion>
+    </section>
+  }
+
+  <aside class="still-stuck">
+    <h2>Still stuck?</h2>
+    <p>Ask the school office or your administrator. Tell them the class, the student and the message you saw on screen.</p>
+  </aside>
 </section>
