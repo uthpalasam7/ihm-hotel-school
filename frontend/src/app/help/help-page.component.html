@@ -1,0 +1,42 @@
+<section class="help-page">
+  <app-page-header eyebrow="Support" title="Help" subtitle="Step-by-step guides for your daily work. Tap a topic to open it." />
+
+  @for (group of groups(); track group.name) {
+    <h2 class="group-title">{{ group.name }}</h2>
+    <mat-accordion class="help-guides" multi>
+      @for (guide of group.guides; track guide.id) {
+        <mat-expansion-panel [attr.data-topic]="guide.id" [expanded]="openTopic() === guide.id">
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ guide.title }}</mat-panel-title>
+            <mat-panel-description>{{ guide.summary }}</mat-panel-description>
+          </mat-expansion-panel-header>
+
+          @if (guide.steps?.length) {
+            <ol class="steps">
+              @for (step of guide.steps; track $index) { <li>{{ step }}</li> }
+            </ol>
+          }
+          @if (guide.fixes?.length) {
+            <dl class="fixes">
+              @for (item of guide.fixes; track $index) {
+                <div><dt>{{ item.problem }}</dt><dd>{{ item.fix }}</dd></div>
+              }
+            </dl>
+          }
+          @if (guide.notes?.length) {
+            <ul class="notes">
+              @for (note of guide.notes; track $index) { <li>{{ note }}</li> }
+            </ul>
+          }
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  }
+
+  <mat-card appearance="outlined" class="contact-card">
+    <mat-card-content>
+      <strong>Still stuck?</strong>
+      <p>Ask the school office or your administrator. Tell them the class, the student and the message you saw on screen.</p>
+    </mat-card-content>
+  </mat-card>
+</section>

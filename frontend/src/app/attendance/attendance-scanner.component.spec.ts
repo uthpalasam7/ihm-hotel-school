@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -20,7 +21,7 @@ describe('AttendanceScannerComponent', () => {
     camera.decode.mockReset(); camera.stop.mockReset();
     api = { scan: vi.fn(() => of(saved)) };
     await TestBed.configureTestingModule({ imports: [AttendanceScannerComponent],
-      providers: [{ provide: AttendanceService, useValue: api }] }).compileComponents();
+      providers: [provideRouter([]), { provide: AttendanceService, useValue: api }] }).compileComponents();
     fixture = TestBed.createComponent(AttendanceScannerComponent);
     component = fixture.componentInstance; component.sessionId = 12;
     fixture.detectChanges();

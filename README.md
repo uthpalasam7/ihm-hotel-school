@@ -256,6 +256,9 @@ Implemented:
   submission, absent and late marks, and batch/student attendance percentages with
   the Excused and cancelled-session rule stated on screen
   ([8.7 report](docs/PHASE8_7_ATTENDANCE_ACCEPTANCE.md)); Phase 8 accepted on 29 November 2026
+- In-app Help page with the lecturer attendance guide, linked from the menu, the
+  attendance sheet and the card scanner (Pilot P.1,
+  [report](docs/PILOT_P1_LECTURER_GUIDANCE.md))
 
 Not implemented yet:
 

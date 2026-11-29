@@ -343,7 +343,7 @@ describe('ShellComponent', () => {
     await fixture.whenStable();
 
     const labels = [...fixture.nativeElement.querySelectorAll('.sidebar nav a')].map((link: Element) => link.textContent?.trim());
-    expect(labels).toEqual(['Dashboard', 'Branches', 'Users', 'Courses', 'Batches', 'Students', 'Enrollments', 'Class sessions', 'Attendance']);
+    expect(labels).toEqual(['Dashboard', 'Branches', 'Users', 'Courses', 'Batches', 'Students', 'Enrollments', 'Class sessions', 'Attendance', 'Help']);
   });
 
   it('highlights Attendance, not Class sessions, on an attendance sheet', async () => {
@@ -378,6 +378,8 @@ describe('ShellComponent', () => {
       ],
     }).compileComponents();
 
+    // The test DOM cannot scroll; page changes scroll the content area to the top.
+    const scrollTo = vi.spyOn(MatSidenavContent.prototype, 'scrollTo').mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(ShellComponent);
     fixture.detectChanges();
     const router = TestBed.inject(Router);
@@ -392,5 +394,6 @@ describe('ShellComponent', () => {
     expect(fixture.nativeElement.querySelector('.sidebar nav a[aria-current="page"]')?.textContent?.trim()).toBe('Attendance');
     expect(await activeLabels('/sessions?view=list')).toEqual(['Class sessions']);
     expect(await activeLabels('/attendance?view=late')).toEqual(['Attendance']);
+    scrollTo.mockRestore();
   });
 });

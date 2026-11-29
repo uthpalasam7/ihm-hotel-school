@@ -705,3 +705,14 @@ marks, draft/submitted context and whole-class counts. Unmarked students must
 not be labelled Absent. Both modes exclude financial data and load at most 100
 students per numbered part; staff print each part separately. The print table
 retains horizontal scrolling on narrow screens to preserve column alignment.
+
+## 18. Help
+
+Pilot P.1 adds a Help page (`/help`) for every role, last in the side menu. Guides
+are grouped by task, open on tap, and use numbered steps with the exact on-screen
+labels. A link with `?topic=<id>` opens that guide and scrolls it into view.
+Screens link to the relevant guide where staff are likely to need it: the
+attendance sheet ("How to take attendance") and the card scanner ("Scanning
+problems?"). Help never shows fee amounts. Content lives in
+`frontend/src/app/help/help-content.ts` and must be updated when a referenced
+label changes. Administrator guides follow in Pilot P.2.

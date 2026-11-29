@@ -33,5 +33,6 @@
       <button mat-flat-button type="button" (click)="next()">Scan next</button>
     </div>
   }
-  <p class="helper">New QR marks can be saved only on the class date. Forgotten or unreadable card? Close the scanner and mark the student in the roster.</p>
+  <p class="helper">New QR marks can be saved only on the class date. Forgotten or unreadable card? Close the scanner and mark the student in the roster.
+    <a routerLink="/help" [queryParams]="{ topic: 'attendance-problems' }">Scanning problems?</a></p>
 </section>

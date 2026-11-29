@@ -1,0 +1,78 @@
+.help-page {
+  display: grid;
+  gap: var(--ihm-space-4);
+}
+
+.group-title {
+  font-size: 1.05rem;
+  margin: var(--ihm-space-2) 0 0;
+}
+
+.help-guides {
+  // Let a topic row grow when its summary wraps to two lines.
+  --mat-expansion-header-collapsed-state-height: auto;
+  --mat-expansion-header-expanded-state-height: auto;
+  display: block;
+}
+
+mat-expansion-panel-header {
+  min-height: 3.5rem;
+  padding-block: 0.75rem;
+}
+
+mat-panel-title {
+  font-weight: 600;
+}
+
+mat-expansion-panel {
+  // Keep an opened topic clear of the sticky header when linked to directly.
+  scroll-margin-top: 6rem;
+}
+
+mat-panel-description {
+  color: var(--ihm-text-muted);
+}
+
+.steps,
+.notes {
+  line-height: 1.55;
+  margin: 0 0 var(--ihm-space-3);
+  padding-left: 1.4rem;
+}
+
+.steps li + li,
+.notes li + li {
+  margin-top: var(--ihm-space-2);
+}
+
+.notes {
+  background: var(--ihm-page);
+  border-radius: var(--ihm-radius-sm);
+  color: var(--ihm-text-muted);
+  padding: var(--ihm-space-3) var(--ihm-space-3) var(--ihm-space-3) 2rem;
+}
+
+.fixes {
+  display: grid;
+  gap: var(--ihm-space-3);
+  margin: 0 0 var(--ihm-space-3);
+}
+
+.fixes dt {
+  font-weight: 700;
+}
+
+.fixes dd {
+  margin: 0.2rem 0 0;
+}
+
+.contact-card p {
+  margin: var(--ihm-space-1) 0 0;
+}
+
+@media (max-width: 640px) {
+  // On phones the summary crowds the title; the title alone is enough.
+  mat-panel-description {
+    display: none;
+  }
+}

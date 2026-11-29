@@ -1,5 +1,6 @@
 <section class="attendance-page">
   <app-page-header eyebrow="Academics" title="Attendance" subtitle="Mark students for this class, review the roster, and submit attendance.">
+    <a mat-button routerLink="/help" [queryParams]="{ topic: 'mark-by-hand' }">How to take attendance</a>
     <a mat-stroked-button routerLink="/sessions">Back to class sessions</a>
   </app-page-header>
 

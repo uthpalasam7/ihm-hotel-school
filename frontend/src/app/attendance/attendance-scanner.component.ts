@@ -1,4 +1,5 @@
 import { DecimalPipe, SlicePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -12,7 +13,7 @@ import { AttendanceService } from './attendance.service';
 
 @Component({
   selector: 'app-attendance-scanner',
-  imports: [DecimalPipe, SlicePipe, ReactiveFormsModule, MatButtonModule, MatInputModule, AttendancePhotoComponent],
+  imports: [DecimalPipe, SlicePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatInputModule, AttendancePhotoComponent],
   templateUrl: './attendance-scanner.component.html',
   styleUrl: './attendance-scanner.component.scss',
 })

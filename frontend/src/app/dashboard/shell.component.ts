@@ -67,6 +67,7 @@ export class ShellComponent implements OnInit {
     { label: 'Enrollments', path: '/enrollments', roles: ['SUPER_ADMIN', 'ADMIN'] },
     { label: 'Class sessions', path: '/sessions', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
     { label: 'Attendance', path: '/attendance', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
+    { label: 'Help', path: '/help', roles: ['SUPER_ADMIN', 'ADMIN', 'LECTURER'] },
   ];
   /** The current page path, without query string or fragment. */
   private readonly currentPath = signal(this.pathOf(this.router.url));
