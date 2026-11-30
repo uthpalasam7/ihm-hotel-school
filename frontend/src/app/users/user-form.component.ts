@@ -20,11 +20,19 @@ import { errorMessage, fieldError } from '../shared/api-error';
 import { NotificationService } from '../shared/notification.service';
 import { PageHeaderComponent } from '../shared/page-header.component';
 import { PageStateComponent } from '../shared/page-state.component';
+import { StatusChipComponent } from '../shared/status-chip.component';
 import { HasUnsavedChanges } from '../shared/unsaved-changes.guard';
 import {
   TemporaryPasswordDialogComponent,
 } from './temporary-password-dialog.component';
 import { Role, UserAccount, UserRequest } from './user.models';
+
+interface BranchOption {
+  id: number;
+  code: string;
+  name: string;
+  inactive: boolean;
+}
 import { UserService } from './user.service';
 
 @Component({
@@ -40,6 +48,7 @@ import { UserService } from './user.service';
     PageStateComponent,
     ReactiveFormsModule,
     RouterLink,
+    StatusChipComponent,
   ],
   templateUrl: './user-form.component.html',
   styleUrl: './user-form.component.scss',
@@ -55,7 +64,7 @@ export class UserFormComponent implements OnInit, HasUnsavedChanges {
   private saved = false;
 
   protected readonly roles = signal<Role[]>([]);
-  protected readonly branches = signal<Branch[]>([]);
+  protected readonly branches = signal<BranchOption[]>([]);
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -106,7 +115,7 @@ export class UserFormComponent implements OnInit, HasUnsavedChanges {
     }).subscribe({
       next: ({ roles, branches, user }) => {
         this.roles.set(roles);
-        this.branches.set(branches.content);
+        this.branches.set(this.branchOptions(branches.content, user));
         if (user) {
           this.loadedUser.set(user);
           this.form.patchValue({
@@ -189,6 +198,21 @@ export class UserFormComponent implements OnInit, HasUnsavedChanges {
       },
       error: (error) => this.handleSaveError(error),
     });
+  }
+
+  /**
+   * Active branches, plus any branch the user is still assigned to that has since been deactivated.
+   * Without the second group those assignments would be invisible yet still sent on save.
+   */
+  private branchOptions(activeBranches: Branch[], user: UserAccount | null): BranchOption[] {
+    const activeIds = new Set(activeBranches.map((branch) => branch.id));
+    const inactiveAssigned = (user?.branches ?? [])
+      .filter((branch) => !activeIds.has(branch.id))
+      .map((branch) => ({ id: branch.id, code: branch.code, name: branch.name, inactive: true }));
+    return [
+      ...activeBranches.map((branch) => ({ id: branch.id, code: branch.code, name: branch.name, inactive: false })),
+      ...inactiveAssigned,
+    ];
   }
 
   protected toggleRole(code: string, checked: boolean): void {

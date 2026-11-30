@@ -125,14 +125,27 @@
 
             <div class="selection-grid branches-grid">
               @for (branch of branches(); track branch.id) {
-                <div class="selection-card branch-card" [class.is-selected]="hasBranch(branch.id)">
+                <div
+                  class="selection-card branch-card"
+                  [class.is-selected]="hasBranch(branch.id)"
+                  [class.is-inactive]="branch.inactive"
+                >
                   <mat-checkbox
                     [checked]="hasBranch(branch.id)"
+                    [disabled]="branch.inactive && !hasBranch(branch.id)"
                     (change)="toggleBranch(branch.id, $event.checked)"
                   >
                     {{ branch.name }}
                   </mat-checkbox>
-                  <span>{{ branch.code }}</span>
+                  <span class="branch-meta">
+                    {{ branch.code }}
+                    @if (branch.inactive) {
+                      <app-status-chip value="INACTIVE" />
+                    }
+                  </span>
+                  @if (branch.inactive) {
+                    <p class="branch-note">Branch is inactive. Untick to remove it; it cannot be added back.</p>
+                  }
                 </div>
               }
             </div>

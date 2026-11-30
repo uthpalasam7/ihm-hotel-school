@@ -3,12 +3,18 @@ package com.ihm.hotelschool.admin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ihm.hotelschool.audit.AuditLogRepository;
 import com.ihm.hotelschool.auth.AuthTestData;
+import com.ihm.hotelschool.branch.Branch;
+import com.ihm.hotelschool.branch.BranchRepository;
+import com.ihm.hotelschool.branch.BranchStatus;
+import com.ihm.hotelschool.user.UserAccount;
 import com.ihm.hotelschool.user.UserStatus;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -31,6 +37,9 @@ class UserAdminControllerTests {
 
 	@Autowired
 	private AuditLogRepository auditLogRepository;
+
+	@Autowired
+	private BranchRepository branchRepository;
 
 	@Test
 	void superAdminCanCreateAdminUser() throws Exception {
@@ -206,6 +215,49 @@ class UserAdminControllerTests {
 								{"refreshToken":"%s"}
 								""".formatted(targetTokens.refreshToken())))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void replacingBranchesKeepsExistingInactiveAssignmentButRejectsNewInactiveBranch() throws Exception {
+		authTestData.user("user_super_branches", "SUPER_ADMIN", UserStatus.ACTIVE);
+		Long retiredBranchId = authTestData.branch("IHM-RETIRED").getId();
+		Long closedBranchId = authTestData.branch("IHM-CLOSED").getId();
+		UserAccount target = authTestData.user("user_retired_branch", "ADMIN", UserStatus.ACTIVE, "IHM-MAIN", "IHM-RETIRED");
+		deactivate("IHM-RETIRED");
+		deactivate("IHM-CLOSED");
+		String token = login("user_super_branches").accessToken();
+
+		mockMvc.perform(put("/api/v1/users/" + target.getId() + "/branches")
+						.header("Authorization", "Bearer " + token)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"branchIds":[1,%d]}
+								""".formatted(retiredBranchId)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.branches.length()").value(2));
+
+		mockMvc.perform(put("/api/v1/users/" + target.getId() + "/branches")
+						.header("Authorization", "Bearer " + token)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"branchIds":[1,%d,%d]}
+								""".formatted(retiredBranchId, closedBranchId)))
+				.andExpect(status().isBadRequest());
+
+		mockMvc.perform(put("/api/v1/users/" + target.getId() + "/branches")
+						.header("Authorization", "Bearer " + token)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"branchIds":[1]}
+								"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.branches.length()").value(1));
+	}
+
+	private void deactivate(String branchCode) {
+		Branch branch = branchRepository.findByCode(branchCode).orElseThrow();
+		branch.changeStatus(BranchStatus.INACTIVE, Instant.now(), null);
+		branchRepository.saveAndFlush(branch);
 	}
 
 	private LoginTokens login(String username) throws Exception {

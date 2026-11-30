@@ -133,6 +133,25 @@ mat-card-content {
   text-transform: uppercase;
 }
 
+.branch-card > .branch-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ihm-space-2);
+}
+
+.branch-card.is-inactive {
+  border-style: dashed;
+}
+
+.branch-note {
+  color: var(--ihm-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin: 0;
+  padding-left: 2.5rem;
+}
+
 .field-error {
   color: var(--ihm-error);
   font-size: 0.78rem;

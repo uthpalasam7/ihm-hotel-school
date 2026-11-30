@@ -216,7 +216,8 @@ class UserService {
 		CurrentActor actor = adminActor(authentication);
 		UserAccount user = findUser(id);
 		requireTargetManageable(actor, user);
-		Set<Branch> branches = resolveBranches(request.branchIds());
+		Set<Long> currentBranchIds = user.getBranches().stream().map(Branch::getId).collect(Collectors.toSet());
+		Set<Branch> branches = resolveBranches(request.branchIds(), currentBranchIds);
 		requireAssignable(actor, user.getRoles(), branches);
 		UserResponse oldValue = userMapper.toResponse(user);
 		user.replaceBranches(branches, clock.instant(), actor.id());
@@ -263,8 +264,17 @@ class UserService {
 	}
 
 	private Set<Branch> resolveBranches(Set<Long> branchIds) {
+		return resolveBranches(branchIds, Set.of());
+	}
+
+	/**
+	 * New branch assignments must be active. A branch the user is already assigned to may stay even
+	 * after it was deactivated, so editing an existing user does not fail on an assignment the admin
+	 * did not change.
+	 */
+	private Set<Branch> resolveBranches(Set<Long> branchIds, Set<Long> currentBranchIds) {
 		List<Branch> branches = branchRepository.findAllById(branchIds).stream()
-				.filter(branch -> branch.getStatus() == BranchStatus.ACTIVE)
+				.filter(branch -> branch.getStatus() == BranchStatus.ACTIVE || currentBranchIds.contains(branch.getId()))
 				.toList();
 		if (branches.size() != branchIds.size()) {
 			throw new IllegalArgumentException("One or more branches are invalid");

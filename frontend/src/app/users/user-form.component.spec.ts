@@ -183,6 +183,34 @@ describe('UserFormComponent', () => {
       .toBeLessThan(userService.replaceBranches.mock.invocationCallOrder[0]);
   });
 
+  it('shows a still-assigned inactive branch so it can be kept or removed', async () => {
+    routeId = '10';
+    userService.get.mockReturnValue(of({
+      ...existingUser,
+      branches: [
+        { id: 1, code: 'IHM-MAIN', name: 'IHM Hotel School' },
+        { id: 2, code: 'IHM-2', name: 'IHM 2' },
+      ],
+    }));
+    fixture = TestBed.createComponent(UserFormComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('IHM-2');
+    expect(text).toContain('Branch is inactive');
+
+    const component = fixture.componentInstance as unknown as {
+      toggleBranch: (id: number, checked: boolean) => void;
+      save: () => void;
+    };
+    component.toggleBranch(2, false);
+    component.save();
+
+    expect(userService.replaceBranches).toHaveBeenCalledWith(10, [1]);
+  });
+
   it('reports unsaved access changes', async () => {
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();

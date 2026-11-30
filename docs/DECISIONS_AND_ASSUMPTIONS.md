@@ -110,6 +110,13 @@
     the count cards, finance figures and database aggregations in Phase 11 are
     still to come.
 
+34. Inactive branch assignments (30 November 2026): deactivating a branch does
+    not remove existing user assignments to it. When a user's branches are
+    replaced, a branch the user already holds may stay even if it is now
+    inactive; only newly added branches must be active. The user form lists such
+    assignments marked "Inactive" so an administrator can see and untick them,
+    and an unticked inactive branch cannot be re-added.
+
 ## Technical Decisions
 
 1. Angular frontend.
