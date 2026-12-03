@@ -173,6 +173,12 @@ Infrastructure:
 docker compose config
 ```
 
+Production containers: see the [Deployment Guide](docs/DEPLOYMENT.md).
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+```
+
 Student photos are stored outside the public frontend through a replaceable
 backend storage abstraction. Local development uses `backend/data/student-photos`
 by default; include this directory in local backup procedures.
@@ -272,6 +278,9 @@ Implemented:
   scanner
 - Installable on phones: staff can add "IHM School" with the school logo to
   their home screen (decision 32); a Help guide shows how
+- Production Docker packaging: nginx, backend and PostgreSQL containers started
+  by `docker-compose.prod.yml` with settings from `.env.production`
+  (decision 35); see the [Deployment Guide](docs/DEPLOYMENT.md)
 
 Not implemented yet:
 

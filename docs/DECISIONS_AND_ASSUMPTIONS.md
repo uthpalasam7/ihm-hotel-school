@@ -117,6 +117,16 @@
     assignments marked "Inactive" so an administrator can see and untick them,
     and an unticked inactive branch cannot be re-added.
 
+35. Production packaging (3 December 2026): production runs as three Docker
+    containers from `docker-compose.prod.yml` (project `ihm-prod`): nginx
+    serving the built frontend and forwarding `/api/` to the backend, the
+    Spring Boot backend as a non-root user, and PostgreSQL 17. Only nginx has a
+    public port. The database and student photos live in named volumes. Real
+    settings live in an untracked `.env.production`, and Compose refuses to
+    start without the required secrets. The mail server is left out of the
+    health status, because card email is optional. See
+    [Deployment Guide](DEPLOYMENT.md).
+
 ## Technical Decisions
 
 1. Angular frontend.
