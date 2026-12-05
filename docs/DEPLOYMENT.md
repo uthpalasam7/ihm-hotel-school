@@ -46,6 +46,9 @@ replaced at every update without losing anything:
 | `docker-compose.prod.yml` | The three services, start order, health checks, restart policy and volumes. Project name `ihm-prod`, separate from the development stack | Yes |
 | `.env.production.example` | The list of production settings with placeholder values | Yes |
 | `.env.production` | The real settings and secrets | **Never** (ignored by git) |
+| `scripts/backup.sh` | Backs up the database and photos into `backups/<date_time>/` | Yes |
+| `scripts/restore.sh` | Restores a backup folder into a Compose project | Yes |
+| `backups/` | The backup folders (student personal data) | **Never** (ignored by git) |
 
 ## Settings
 
@@ -102,7 +105,7 @@ instead and stops with "required variable IHM_CARD_SECRET is missing".
 | Task | Command ending |
 | --- | --- |
 | Build and start everything | `up -d --build` |
-| Start again without rebuilding | `up -d` |
+| Start again (rebuilds only what changed, from cache) | `up -d` |
 | See status | `ps` |
 | See backend messages | `logs backend --tail 50` |
 | Follow backend messages live | `logs -f backend` |
@@ -141,8 +144,99 @@ Then:
    library takes a few minutes.
 3. Check `ps` and the health endpoint.
 
-Flyway applies any new database migrations when the backend starts. Take a
-backup before releasing an update that contains migrations (Pilot P.4).
+Flyway applies any new database migrations when the backend starts. Run
+`./scripts/backup.sh` before releasing an update that contains migrations.
+
+## Backups and restore
+
+### What is backed up
+
+| Data | Volume | Backup file |
+| --- | --- | --- |
+| Database | `ihm-prod_db-data` | `db.dump`, from `pg_dump` in custom format |
+| Student photos | `ihm-prod_photos` | `photos.tar.gz` |
+
+Student cards are not stored as files. They are rebuilt from the database, the
+photos and `IHM_CARD_SECRET`. The secret is not in any backup: keep it in a
+password manager. A restore with a different card secret makes every printed
+card fail to scan.
+
+`pg_dump` takes a consistent copy while the database keeps running. Never copy
+the volume folder of a running database instead: the copy can be broken.
+
+### Take a backup
+
+```bash
+./scripts/backup.sh
+```
+
+The script:
+
+1. writes `db.dump` and `photos.tar.gz` into a new `backups/<date_time>/` folder,
+   readable only by the user who runs it;
+2. checks that both files can be read (`pg_restore --list` and `tar -t`);
+3. deletes backup folders older than 14 days (change with
+   `IHM_BACKUP_KEEP_DAYS=30 ./scripts/backup.sh`).
+
+It ends with `Backup OK: backups/<date_time> (<size>)`. If any step fails, it
+prints `BACKUP FAILED` and removes the incomplete folder.
+
+### Restore a backup
+
+> A restore **replaces all data** in the target stack. Take a fresh backup of
+> the current data first if it may be needed.
+
+Into the production stack:
+
+```bash
+./scripts/restore.sh backups/<date_time>
+```
+
+The script asks you to type `RESTORE`. It then:
+
+1. stops the backend and frontend;
+2. empties the database and loads `db.dump` (it stops at the first error);
+3. replaces the photos with `photos.tar.gz`;
+4. starts everything, waits until it is healthy, and prints the number of
+   students.
+
+Users, passwords and settings come back as they were at backup time. Anything
+changed after the backup is lost.
+
+### Rehearse a restore
+
+Restore into a separate, empty stack to prove a backup works without touching
+production:
+
+```bash
+IHM_RESTORE_PROJECT=ihm-restore IHM_HTTP_PORT=8089 ./scripts/restore.sh backups/<date_time>
+```
+
+Open `http://localhost:8089`, sign in with a real account from the backup, and
+check a student, the student's photo and the student card. Then remove the
+rehearsal stack:
+
+```bash
+docker compose -p ihm-restore -f docker-compose.prod.yml --env-file .env.production down -v
+```
+
+Here `-v` is intended: `-p ihm-restore` limits it to the rehearsal copy. Check
+that the command says `ihm-restore` before running it.
+
+### Schedule and off-server copy (Pilot P.5)
+
+Backups on the server are lost with the server. On the cloud server (P.5):
+
+1. Run the backup every night with cron (`crontab -e` as the deploy user):
+
+   ```cron
+   0 2 * * * /opt/ihm-hotel-school/scripts/backup.sh >> /var/log/ihm-backup.log 2>&1
+   ```
+
+   Change `/opt/ihm-hotel-school` to the project folder on the server.
+2. Encrypt each new backup folder and copy it to storage outside the server.
+   The destination is chosen with the hosting provider.
+3. Restore once from that off-server copy into a rehearsal stack.
 
 ## Health checks
 
@@ -163,12 +257,14 @@ mark the whole system as down.
 | `lookup registry-1.docker.io: no such host` while building | Docker Desktop lost its network. Restart Docker Desktop and build again. |
 | `backend` shows `Restarting` or `unhealthy` | Read `logs backend --tail 50`. Usual causes: wrong database password, or a secret shorter than 64 characters. |
 | `frontend` exits with `host not found in upstream "backend"` | The frontend was started on its own. Start the whole stack with `up -d`. |
+| `restore.sh` stops with an error from `pg_restore` | The database is left empty or partly loaded. Fix the cause and run the restore again; it starts from an empty database each time. |
 | Refreshing a page shows 404 | The `try_files ... /index.html` line is missing from `frontend/nginx.conf`. |
 | Photo upload fails for larger photos | `client_max_body_size` in `frontend/nginx.conf` must be at least the backend's `IHM_STUDENT_PHOTO_MAX_REQUEST_SIZE` (6 MB). |
 
 ## Not covered yet
 
-- **Backups** of the database and photo volumes: Pilot P.4.
+- **Nightly backup schedule and off-server copy**: Pilot P.5 (see
+  [Schedule and off-server copy](#schedule-and-off-server-copy-pilot-p5)).
 - **HTTPS, domain name and server setup**: Pilot P.5. The containers serve plain
   HTTP on one port; on the server, HTTPS is added in front of it. The installable
   app needs HTTPS to install on phones.

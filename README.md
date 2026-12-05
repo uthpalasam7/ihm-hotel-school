@@ -281,6 +281,10 @@ Implemented:
 - Production Docker packaging: nginx, backend and PostgreSQL containers started
   by `docker-compose.prod.yml` with settings from `.env.production`
   (decision 35); see the [Deployment Guide](docs/DEPLOYMENT.md)
+- Backup and restore scripts: `scripts/backup.sh` saves the database and
+  student photos into dated folders kept for 14 days, and `scripts/restore.sh`
+  restores one into any Compose project, rehearsed into a clean stack
+  (decision 36); see [Backups and restore](docs/DEPLOYMENT.md#backups-and-restore)
 
 Not implemented yet:
 

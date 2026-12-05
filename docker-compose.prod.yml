@@ -19,6 +19,7 @@ services:
   backend:
     build: ./backend
     image: ihm-backend
+    pull_policy: build
     restart: unless-stopped
     depends_on:
       postgres:
@@ -62,6 +63,7 @@ services:
   frontend:
     build: ./frontend
     image: ihm-frontend
+    pull_policy: build
     restart: unless-stopped
     depends_on:
       backend:

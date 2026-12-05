@@ -20,3 +20,4 @@ frontend/.angular/
 # Local desktop and browser verification artifacts
 .DS_Store
 .playwright-mcp/
+backups/

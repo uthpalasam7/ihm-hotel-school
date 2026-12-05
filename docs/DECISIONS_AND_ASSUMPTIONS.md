@@ -126,6 +126,17 @@
     start without the required secrets. The mail server is left out of the
     health status, because card email is optional. See
     [Deployment Guide](DEPLOYMENT.md).
+36. Backups and restore (5 December 2026): `scripts/backup.sh` writes a
+    `pg_dump` custom-format dump of the database and a tar archive of the
+    student photos into a dated folder under `backups/`, checks that both can
+    be read, and deletes folders older than 14 days (`IHM_BACKUP_KEEP_DAYS`).
+    This answers open question 9 for the pilot. `scripts/restore.sh` replaces
+    all data in a chosen Compose project and asks for typed confirmation.
+    Student cards are not backed up as files; they are rebuilt from the
+    database, the photos and `IHM_CARD_SECRET`, which is kept in the owner's
+    password manager and never in a backup. The nightly schedule and the
+    encrypted off-server copy are set up on the cloud server in P.5, because the
+    storage destination depends on the hosting provider (open question 10).
 
 ## Technical Decisions
 
@@ -171,7 +182,7 @@ These assumptions may be changed by the project owner:
 6. Are cheque payments considered completed immediately or after clearance?
 7. What official legal receipt format is required?
 8. What student-photo retention rules are required?
-9. What backup retention period is required?
+9. What backup retention period is required? (Pilot: 14 days, decision 36.)
 10. Which cloud or hosting provider will be used?
 11. What school contact details, card artwork, and printing arrangement will be used?
 12. Which email provider and sender account will deliver documents, with what retry
