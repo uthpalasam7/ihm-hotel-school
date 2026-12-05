@@ -95,6 +95,10 @@
 
 ## 9. Discounts and Waivers
 
+> Deferred (decision 37, 5 December 2026): the school does not give discounts or
+> waivers today. This is built only when the school needs it. Until then every
+> charge keeps a discount and waiver amount of 0.
+
 - Admin can apply fixed discount.
 - Admin can apply percentage discount.
 - Admin can apply full waiver.

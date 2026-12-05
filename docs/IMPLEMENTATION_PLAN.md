@@ -321,8 +321,9 @@ with a lecturer and the receptionist ([P.1 report](PILOT_P1_LECTURER_GUIDANCE.md
 [P.2 report](PILOT_P2_ADMIN_GUIDANCE.md)). P.3 production packaging is
 implemented ([P.3 report](PILOT_P3_PRODUCTION_PACKAGING.md)). P.4 backup and
 restore is implemented ([P.4 report](PILOT_P4_BACKUP_AND_RESTORE.md)); the
-nightly schedule and off-server copy follow in P.5. Next: P.5. Phases 9–15 continue after the pilot
-starts; the pilot does not replace them.
+nightly schedule and off-server copy follow in P.5. Next: P.5. Phases 10–15 continue after the pilot
+starts; the pilot does not replace them. Phase 9 (discounts and waivers) is
+deferred until the school needs it (decision 37).
 
 The project owner starts as administrator and hands daily administration to the
 school receptionist (`ADMIN` role) after a few days. Payments are not
@@ -338,24 +339,6 @@ alongside for the first weeks.
 | P.5 — Cloud server and HTTPS | Bring forward the needed part of 15.3: provision the cloud server, reverse proxy with HTTPS on the application subdomain, health check and log access. Install the nightly backup schedule and the encrypted off-server backup copy (from P.4), then rehearse a restore from that copy. Set up the school-domain sender address (SMTP settings plus SPF, DKIM and DMARC DNS records). Needs the school domain (external blocker). | The pilot site is reachable over HTTPS, health checks pass, a nightly backup reaches off-server storage and restores, and a card email from the school address reaches an inbox, not spam. |
 | P.E — Pilot extras (decision 31) | Dark theme with a header switch (done 29 November 2026); scan beep and vibration (done 29 November 2026); installable app with the school icon (done 29 November 2026, decision 32); simple daily dashboard (done 29 November 2026, decision 33). | Each works on a phone in class; checked in both themes. |
 | P.6 — Pilot launch | Create the pilot batch and lecturer accounts, print cards, brief lecturers, and run attendance alongside paper. Record findings. | Two weeks of attendance match the paper record; findings are logged. |
-
-## Phase 9 — Discounts and Waivers
-
-Implement:
-
-- Fixed discount
-- Percentage discount
-- Full waiver
-- Approval and reason
-- Charge recalculation
-- Audit history
-- Paid-charge restrictions
-
-| Sub-phase | Bounded task | Exit check |
-| --- | --- | --- |
-| 9.1 — Adjustment rules | Add adjustment records, final-payable calculation, reason/approver validation, paid-charge restriction, and audit. | Fixed, percent, full-waiver, boundary, and authorization tests pass. |
-| 9.2 — Adjustment API | Add authorized create/list/detail operations and consistent charge status/amount updates. | Original and final amounts remain traceable; concurrent edits cannot corrupt a charge. |
-| 9.3 — Admin workflow | Add a charge-level apply/review UI with clear approval, reason, and error states. | Admin can perform each adjustment; lecturers see no controls or financial details. |
 
 ## Phase 10 — Payments, Receipts, and Delivery
 
@@ -429,7 +412,7 @@ Add:
 | 12.4 — Student fee reports | Add payment history, outstanding balance, and overdue reports. | Totals reconcile with charges, adjustments, payments, and voids. |
 | 12.5 — Collection totals | Add batch and monthly fee collection reports. | Date and branch totals reconcile to settled payments. |
 | 12.6 — Collection breakdowns | Add registration/exam fee, payment method, and daily cashier reports. | Category and cashier totals reconcile to the same payments. |
-| 12.7 — Finance exception reports | Add voided-payment and discounts/waivers reports with restricted access. | Audit references and totals are correct; lecturers cannot open them. |
+| 12.7 — Finance exception reports | Add voided-payment and discounts/waivers reports with restricted access. The discounts/waivers report waits for deferred Phase 9. | Audit references and totals are correct; lecturers cannot open them. |
 | 12.8 — Exports and print | Add bounded PDF/Excel export, readable print layouts, and export audit where required. | Exports match filtered on-screen totals without loading unbounded data. |
 
 ## Phase 13 — Audit and Operational Controls
@@ -501,6 +484,29 @@ Create:
 | 15.2 — Database recovery | Write and rehearse backup, restore, and migration procedures. | A synthetic backup restores successfully in a clean environment. |
 | 15.3 — Network and monitoring | Document HTTPS/reverse proxy, health checks, logs, alerts, and delivery-failure monitoring. | Deployed test environment uses HTTPS and exposes actionable health signals. |
 | 15.4 — School operations | Document initial admin, sender/provider, card printing/scanning, camera permission, protected files, and recovery. | School staff can follow the runbooks and release checklist without developer intervention. |
+
+## Phase 9 — Discounts and Waivers (deferred)
+
+Status: Deferred (decision 37, 5 December 2026). The school does not give
+discounts or waivers today, so this phase is built only when the school needs
+it. Every charge already stores a discount and waiver amount of 0, so it can be
+added later without rework. After the pilot, work continues with Phase 10.
+
+Implement:
+
+- Fixed discount
+- Percentage discount
+- Full waiver
+- Approval and reason
+- Charge recalculation
+- Audit history
+- Paid-charge restrictions
+
+| Sub-phase | Bounded task | Exit check |
+| --- | --- | --- |
+| 9.1 — Adjustment rules | Add adjustment records, final-payable calculation, reason/approver validation, paid-charge restriction, and audit. | Fixed, percent, full-waiver, boundary, and authorization tests pass. |
+| 9.2 — Adjustment API | Add authorized create/list/detail operations and consistent charge status/amount updates. | Original and final amounts remain traceable; concurrent edits cannot corrupt a charge. |
+| 9.3 — Admin workflow | Add a charge-level apply/review UI with clear approval, reason, and error states. | Admin can perform each adjustment; lecturers see no controls or financial details. |
 
 ## Phase Completion Report
 

@@ -354,6 +354,10 @@ Partial settlement of a charge is not allowed.
 
 ## 16. Discounts and Waivers
 
+> Deferred (decision 37, 5 December 2026): the school does not give discounts or
+> waivers today. This is built only when the school needs it. Until then every
+> charge keeps a discount and waiver amount of 0.
+
 Administrators may apply:
 
 - Fixed discount

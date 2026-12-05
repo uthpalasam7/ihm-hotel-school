@@ -172,6 +172,10 @@ historical submitted sheets are reported separately and never treated as Absent.
 
 ## 11. Discount and Waiver Rules
 
+> Deferred (decision 37, 5 December 2026): the school does not give discounts or
+> waivers today. This is built only when the school needs it. Until then every
+> charge keeps a discount and waiver amount of 0.
+
 1. Supported adjustments:
    - Fixed amount discount
    - Percentage discount

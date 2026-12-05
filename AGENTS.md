@@ -647,6 +647,10 @@ Rules:
 
 ## 19. Discounts and Waivers
 
+> Deferred (decision 37, 5 December 2026): the school does not give discounts or
+> waivers today. This is built only when the school needs it. Until then every
+> charge keeps a discount and waiver amount of 0.
+
 Administrators may apply:
 
 - Fixed amount discount
@@ -1168,7 +1172,7 @@ Implement in this order unless a task explicitly requires otherwise:
 10. Batch schedules and class sessions
 11. Attendance
 12. Fee plan and automatic charge generation
-13. Discounts and waivers
+13. Discounts and waivers (deferred until the school needs it, decision 37)
 14. Payments, allocations, voiding and receipts
 15. Dashboards
 16. Reports and exports
@@ -1221,7 +1225,7 @@ These rules must not be changed without explicit approval:
 15. Examination fee due date is configurable per batch.
 16. Partial payments are not accepted.
 17. A payment must fully settle every selected charge.
-18. Discounts and waivers require a reason and approval.
+18. Discounts and waivers require a reason and approval (when built; deferred, decision 37).
 19. Overdue fees show a warning but do not block attendance.
 20. Lecturers cannot manage financial records.
 21. Completed payments cannot be deleted; they may only be voided.

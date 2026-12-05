@@ -17,7 +17,7 @@
 13. The school initially has one branch.
 14. Administrator selects the monthly due day for each batch.
 15. Partial payments are not allowed.
-16. Discounts and waivers are allowed.
+16. Discounts and waivers are allowed. (Deferred until the school needs them, decision 37.)
 17. Examination-fee due date is configurable per batch.
 18. Overdue fees show a prominent warning but do not block attendance.
 19. Sessions can be automatically generated from weekly schedules.
@@ -137,6 +137,13 @@
     password manager and never in a backup. The nightly schedule and the
     encrypted off-server copy are set up on the cloud server in P.5, because the
     storage destination depends on the hosting provider (open question 10).
+37. Discounts and waivers deferred (5 December 2026): the school does not give
+    discounts or waivers today, so Phase 9 and the discounts/waivers report
+    in 12.7 are built only when the school needs them. The rules in AGENTS.md
+    §19 stay as the design for that time. Every charge already stores a
+    discount and waiver amount of 0, so nothing changes for charges or
+    payments. After the pilot, work continues with Phase 10. Approved by the
+    project owner.
 
 ## Technical Decisions
 

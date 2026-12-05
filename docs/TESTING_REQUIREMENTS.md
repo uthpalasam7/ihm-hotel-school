@@ -163,6 +163,10 @@ attendance protection and exclusion of cancelled sessions from report denominato
 
 ### Discounts and Waivers
 
+> Deferred (decision 37, 5 December 2026): the school does not give discounts or
+> waivers today. This is built only when the school needs it. Until then every
+> charge keeps a discount and waiver amount of 0.
+
 - Fixed discount
 - Percentage discount
 - Full waiver
@@ -315,6 +319,9 @@ Test:
 5. Lecturer cannot access detailed payment history.
 
 ### Scenario H: Discounts and Voids
+
+> The discount steps wait for deferred Phase 9 (decision 37). The void steps
+> apply from Phase 10.
 
 1. Admin applies an approved discount with reason.
 2. Final amount updates.
