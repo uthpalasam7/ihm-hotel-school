@@ -144,6 +144,16 @@
     discount and waiver amount of 0, so nothing changes for charges or
     payments. After the pilot, work continues with Phase 10. Approved by the
     project owner.
+38. Hosting and domain (5 December 2026): the pilot runs on one DigitalOcean
+    Droplet in the Bangalore region (4 GB memory, 2 vCPU, about USD 24 a
+    month), the closest region to Sri Lanka. 2 GB is too small to run and
+    build the stack. The school registers a `.lk` domain in its own name with
+    the LK Domain Registry, and the app is served on a subdomain such as
+    `app.<domain>.lk`. Off-server backups go to low-cost object storage chosen
+    in P.5. Hosting outside Sri Lanka is allowed under the Personal Data
+    Protection Act when the data stays protected (HTTPS, encrypted off-server
+    backups, staff-only access); the school confirms this before full use.
+    Answers open question 10.
 
 ## Technical Decisions
 
@@ -190,7 +200,7 @@ These assumptions may be changed by the project owner:
 7. What official legal receipt format is required?
 8. What student-photo retention rules are required?
 9. What backup retention period is required? (Pilot: 14 days, decision 36.)
-10. Which cloud or hosting provider will be used?
+10. Which cloud or hosting provider will be used? (Pilot: DigitalOcean, Bangalore, decision 38.)
 11. What school contact details, card artwork, and printing arrangement will be used?
 12. Which email provider and sender account will deliver documents, with what retry
     limits and retention policy?
